@@ -46,3 +46,10 @@ anthropic.model=${ANTHROPIC_MODEL:claude-sonnet-4-5}
 # AI matching accepts PDF resumes up to 5MB
 spring.servlet.multipart.max-file-size=5MB
 spring.servlet.multipart.max-request-size=6MB
+
+# Actuator & Observability
+management.endpoints.web.exposure.include=health,info
+management.endpoint.health.show-details=when_authorized
+
+# Include correlation requestId (populated by CorrelationIdFilter) in log output
+logging.pattern.level=%5p [${spring.application.name:JobPortal},%X{requestId:-}]

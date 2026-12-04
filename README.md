@@ -68,6 +68,9 @@ please navigate to the [Backend README](./Backend/JobPortal/README.md).
 - **Management:** Withdraw applications at any time.
 - **Profile Editing:** Update profile picture, resume, username, email, etc.
 - **Notifications:** Get notified when application status changes, and mark notifications as read.
+- **Offer Simulator:** Compare two offers by recurring cash, first-year cash, estimated equity vesting, and user-entered benefits. Calculations stay in the browser and do not convert currencies.
+- **ESOP Vesting Calculator:** Calculate vested and unvested share units from grant dates, cliff terms, duration, and monthly or quarterly schedules through the authenticated backend API.
+- **Skill Pathways:** Explore curated prerequisite paths from resume-matched skills toward job skill gaps. The starter graph covers selected technology skills and clearly labels unmapped routes.
 
 ### 🧑‍💼 Employer
 - **Authentication:** Sign up, sign in, and logout.
@@ -77,11 +80,14 @@ please navigate to the [Backend README](./Backend/JobPortal/README.md).
 - **Decision Making:** Accept or reject applicants and notify them automatically.
 - **Resume Review:** View resumes directly in-browser.
 - **Dashboard:** View statistics for total jobs, applicants, accepted, rejected, and pending applications.
+- **Repository Review:** Review public GitHub repository metadata, languages, README presence, and latest commit date without code execution or applicant ranking.
+- **Compensation Benchmarks:** Compare active posted compensation ranges through a listing-derived API, with small-sample suppression.
 
 ---
 ## 🌟 Why This Project Stands Out
 
 - **60+ unique UI screens** designed and implemented manually.
+- **46 REST API endpoints** across 7 controllers, **12 PostgreSQL database tables** (7 JPA entities, 4 element collections, and 1 many-to-many join table), and **49 automated backend tests** across 18 test classes.
 - **Fully functional backend** with clean service-layer architecture and DTO separation (request/response).
 - **Real database integration** (PostgreSQL) with optimized queries and entity relationships.
 - **Cloud file storage** via Cloudinary for profile pictures and resume uploads.
@@ -225,9 +231,14 @@ To see **all 60+ screenshots** with detailed explanations for every step of both
 ---
 
 ## 📂 Project Structure
-project-root/
-│ README.md
-│ Full_Walkthrough.md
-│ backend/
-│ frontend/
+```text
+HireHub/
+├── README.md
+├── Full_Walkthrough.md
+├── CLAUDE.md
+├── Backend/
+│   └── JobPortal/
+├── Frontend/
+│   └── JobPortalFront/
 └── ScreenShots/
+```
