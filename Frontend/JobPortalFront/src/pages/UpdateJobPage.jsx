@@ -3,6 +3,7 @@ import { toast } from "react-toastify";
 import Swal from "sweetalert2";
 import { useNavigate, useParams } from "react-router-dom";
 import API_URL from "../api/config";
+import CompensationFields from "../components/CompensationFields";
 
 export default function UpdateJobPage() {
   const { jobId } = useParams();
@@ -13,6 +14,10 @@ export default function UpdateJobPage() {
     location: "",
     type: "",
     workMode: "",
+    compensationMinimum: null,
+    compensationMaximum: null,
+    compensationCurrency: null,
+    compensationPeriod: null,
     responsibilities: [],
     requiredSkills: [],
     screeningQuestions: [],
@@ -21,7 +26,11 @@ export default function UpdateJobPage() {
   const [inputField, setInputField] = useState("");
   const navigate = useNavigate();
   let user = null;
-  try { user = JSON.parse(localStorage.getItem("user")); } catch {}
+  try {
+    user = JSON.parse(localStorage.getItem("user"));
+  } catch (error) {
+    console.warn("Could not restore employer profile for job editing.", error);
+  }
   const token = localStorage.getItem("token");
 
   const logoUrl = user?.profilePicture || "/default-logo.png";
@@ -44,6 +53,10 @@ export default function UpdateJobPage() {
           location: data.location || "",
           type: data.type || "",
           workMode: data.workMode || "",
+          compensationMinimum: data.compensationMinimum ?? null,
+          compensationMaximum: data.compensationMaximum ?? null,
+          compensationCurrency: data.compensationCurrency || null,
+          compensationPeriod: data.compensationPeriod || null,
           responsibilities: data.responsibilities || [],
           requiredSkills: data.requiredSkills || [],
           screeningQuestions: data.screeningQuestions || [],
@@ -57,6 +70,10 @@ export default function UpdateJobPage() {
 
   const handleChange = (e) => {
     setJob({ ...job, [e.target.name]: e.target.value });
+  };
+
+  const handleCompensationChange = (changes) => {
+    setJob((current) => ({ ...current, ...changes }));
   };
 
   const handleListInput = (key) => {
@@ -159,6 +176,7 @@ export default function UpdateJobPage() {
               <option value="REMOTE">Remote</option>
               <option value="HYBRID">Hybrid</option>
             </select>
+            <CompensationFields job={job} onChange={handleCompensationChange} />
           </>
         )}
 

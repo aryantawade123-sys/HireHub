@@ -9,6 +9,7 @@ import {
   FaCompass,
 } from "react-icons/fa";
 import JobDetails from "../components/JobDetails";
+import CompensationBenchmark from "../components/CompensationBenchmark";
 import JobSearchBar from "../components/JobSearchBar";
 import PaginatedJobList from "../components/PaginatedJobList";
 import API_URL from "../api/config";
@@ -17,6 +18,7 @@ import { successToast, errorToast, infoToast } from "../utils/toastUtils";
 
 export default function Jobs() {
   const [searchParams] = useSearchParams();
+  const initialJobId = searchParams.get("jobId");
 
   const [jobs, setJobs] = useState([]);
   const [selectedJob, setSelectedJob] = useState(null);
@@ -102,9 +104,8 @@ export default function Jobs() {
   // INITIAL LOAD
   // =========================================================
   useEffect(() => {
-    const jobId = searchParams.get("jobId");
-    fetchAllJobs(0, 10, jobId);
-  }, []);
+    fetchAllJobs(0, 10, initialJobId);
+  }, [initialJobId]);
 
   // =========================================================
   // FETCH NORMAL PAGINATED JOBS
@@ -427,6 +428,8 @@ export default function Jobs() {
 
           {/* Search Bar */}
           <JobSearchBar onSearch={handleSearch} />
+
+          <CompensationBenchmark />
 
           {/* TABS: For You / Search */}
           <div className="flex items-center gap-8 mt-2 border-b border-gray-200">

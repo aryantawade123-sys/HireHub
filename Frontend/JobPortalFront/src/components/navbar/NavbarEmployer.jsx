@@ -3,7 +3,7 @@ import { AuthContext } from '../../context/AuthContext';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import defaultAvatar from '../../pics/deafult-avatar.png';
-import { FaBriefcase, FaBars, FaTimes, FaSignOutAlt, FaChartBar, FaPlus } from 'react-icons/fa';
+import { FaBriefcase, FaBars, FaTimes, FaSignOutAlt, FaChartBar, FaPlus, FaRobot } from 'react-icons/fa';
 
 export default function NavbarEmployer() {
   const { user, logout } = useContext(AuthContext);
@@ -36,7 +36,7 @@ export default function NavbarEmployer() {
   );
 
   return (
-    <nav className="w-full bg-white border-b border-gray-200 sticky top-0 z-50 shadow-sm">
+    <nav aria-label="Main navigation" className="w-full bg-white border-b border-gray-200 sticky top-0 z-50 shadow-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
 
         {/* ── LEFT: Logo + Links ── */}
@@ -56,6 +56,8 @@ export default function NavbarEmployer() {
             {navLink('/dashboard', 'Dashboard')}
             {navLink('/employer/jobs', 'My Jobs')}
             {navLink('/employer/applicants', 'Applicants')}
+            {navLink('/employer/ai-assistant', 'AI Assistant')}
+            {navLink('/employer/repository-review', 'Repo Review')}
           </div>
         </div>
 
@@ -151,6 +153,18 @@ export default function NavbarEmployer() {
             onClick={() => { navigate('/employer/applicants'); closeMenu(); }}
           >
             Applicants
+          </button>
+          <button
+            className="text-left px-3 py-3 text-sm font-medium text-indigo-700 rounded-lg hover:bg-indigo-50 cursor-pointer"
+            onClick={() => { navigate('/employer/ai-assistant'); closeMenu(); }}
+          >
+            <FaRobot className="mr-2 inline-block" /> AI Assistant
+          </button>
+          <button
+            className="text-left px-3 py-3 text-sm font-medium text-indigo-700 rounded-lg hover:bg-indigo-50 cursor-pointer"
+            onClick={() => { navigate('/employer/repository-review'); closeMenu(); }}
+          >
+            <FaRobot className="mr-2 inline-block" /> Repository Review
           </button>
           <button
             className="text-left px-3 py-3 text-sm font-medium text-blue-600 rounded-lg hover:bg-blue-50 cursor-pointer"

@@ -28,6 +28,7 @@ The following are changes and improvements made during my work on the project:
   - Job creation
   - Job editing and deletion
   - Job application
+  - Screening question and answer collection for employer review
   - Resume upload
   - Employer applicant management
   - Application status updates
@@ -45,6 +46,9 @@ The following are changes and improvements made during my work on the project:
 - Save jobs
 - Apply for jobs
 - Upload resumes
+- Get resume-based job matches with Anthropic AI, including match reasons, matched skills, and growth areas
+- Generate skill-specific study outlines and portfolio project ideas for identified job-skill gaps
+- Practice role-based mock interviews with optional browser speech input and feedback on answer clarity
 - View submitted applications
 - Track application status
 - Withdraw applications
@@ -63,6 +67,8 @@ The following are changes and improvements made during my work on the project:
 - Update application status
 - Manage the hiring workflow
 - View dashboard statistics
+- Generate editable AI-assisted job description drafts from role titles and skill tags
+- Ask the recruiter assistant to search employer-scoped applicants, compare up to 10 resumes against skill keywords, summarize a candidate resume, or draft an interview email
 
 ## Tech Stack
 
@@ -87,6 +93,32 @@ The following are changes and improvements made during my work on the project:
 - Axios
 - Tailwind CSS
 - Lucide React
+
+## Employer Tenant Isolation
+
+Employers are assigned a company tenant at registration. Jobs and applications carry that tenant key. The MVC tenant interceptor enables query filters for authenticated employer requests and a load-by-key filter for jobs/applications, using the tenant ID loaded from the authenticated employer record. It disables both filters during request cleanup, including when controller execution fails. Job-seeker and unauthenticated public job discovery remain cross-tenant by design.
+
+For an existing PostgreSQL deployment, take a verified backup and run `src/main/resources/db/migration/V20261017_01__company_tenant_isolation.sql` before deploying the tenant-aware application. The script creates a distinct tenant for each existing employer, then backfills jobs and applications from their employer/job ownership. New employer signups receive a new tenant. Recruiter membership is admin-provisioned; moving an employer between tenants must also update that employer's jobs and applications in the same controlled migration/transaction. Do not group accounts by company name alone.
+
+The existing `GlobalExceptionHandler` returns sanitized, structured errors; an employer request with no tenant membership receives a `TENANT_CONTEXT_REQUIRED` response rather than executing without a tenant filter. Verify the SQL migration against a production-like database copy before rollout.
+
+## Compensation Benchmarking
+
+Employers can optionally publish a compensation minimum and maximum, ISO 4217 currency, and period (`ANNUAL`, `MONTHLY`, or `HOURLY`) when creating or editing a job. Compensation values use the currency's minor-unit precision (up to three decimal places). The public `GET /jobs/compensation/benchmark?title=engineer&location=remote&currency=USD&period=ANNUAL` endpoint aggregates only active postings with matching title text, currency, and period; location is optional. It returns minimum/maximum posted bounds and the average of each posting's range midpoint. Results are suppressed unless at least three postings match, and no employer or individual posting data is returned. This is a listing-derived estimate, not verified market-survey data. Older postings remain valid with no compensation range.
+
+For existing PostgreSQL deployments, back up the database and apply `src/main/resources/db/migration/V20261019_01__compensation_benchmarking.sql` before deploying this version. Hibernate's development schema update does not replace the production migration process.
+
+## ESOP Vesting Calculator
+
+Authenticated job seekers can calculate vested and unvested share units using `POST /offers/vesting/calculate`. The calculator supports monthly or quarterly schedules, cliffs, and vesting terms up to 600 months. It uses the grant date and requested as-of date, reports whole vested units, and rounds down fractional units. It does not estimate share value, tax, liquidity, or legal entitlement, and it does not store the submitted terms.
+
+## Git-Integrated Repository Review
+
+Employers can submit a public `https://github.com/{owner}/{repository}` URL to `POST /ai/repository-review`. HireHub retrieves repository metadata, declared languages, README presence, and the latest commit date from GitHub's unauthenticated public API. URL parsing only accepts the exact `github.com` host and a two-segment repository path; user-supplied URLs are never fetched directly. No source files are downloaded or executed, no scores or candidate rankings are produced, and results are not persisted. Requests use the existing `/ai` rate limit. GitHub's unauthenticated API rate limits apply.
+
+### Silver-medalist re-engagement
+
+Employers can mark rejected applicants as silver medalists for future roles. The pool is employer-scoped, and candidates are automatically removed from it if their application status changes from `REJECTED`. The dashboard provides a prefilled `mailto:` draft only; HireHub does not send re-engagement messages automatically. For existing PostgreSQL deployments, back up the database and apply `src/main/resources/db/migration/V20261018_01__silver_medalist_reengagement.sql` before deploying the updated application.
 - React Toastify
 
 ## Architecture
@@ -143,6 +175,10 @@ Install:
 Backend
 cd Backend\JobPortal
 mvn spring-boot:run
+
+For AI features, set `ANTHROPIC_API_KEY` in the backend environment before starting the API. Resume matching analyzes PDF resumes up to 5MB against up to 50 active jobs; uploads are sent to Anthropic for analysis and are not saved to a HireHub profile. Job seekers can request a study outline and portfolio project idea for up to 10 skill gaps from `POST /ai/skill-gap-plan`; generated recommendations are suggestions, not verified courses, providers, or credentials. Employers can generate editable job-description drafts from role titles and tags; drafts are not saved or published until reviewed and submitted. Job seekers can use the authenticated `POST /ai/mock-interview` endpoint for a five-question role practice session; conversation data is sent to Anthropic and is not persisted by HireHub. Browser speech recognition is optional and depends on browser support.
+
+Employers can send a JSON request containing a `prompt` (up to 1,500 characters) to the authenticated `POST /ai/recruiter-agent` endpoint. The assistant's applicant tools are restricted to the signed-in employer's applications. Skill searches analyze at most 10 recent matching application resumes per tool call, with a 5MB per-file and 12MB per-request cap; resume URLs must be hosted on HireHub's Cloudinary storage. Resume contents are sent to Anthropic for analysis. The assistant can draft interview emails but does not send messages or make hiring decisions. AI requests are rate-limited by the existing `ai.ratelimit` settings. Do not commit the API key.
 
 Backend runs on:
 http://localhost:8080

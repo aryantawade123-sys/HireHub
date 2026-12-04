@@ -1,4 +1,4 @@
-import { useState, useEffect, useContext } from 'react';
+import { createElement, useState, useEffect, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   FaSearch,
@@ -227,6 +227,75 @@ export default function Home() {
         </div>
       </section>
 
+      {/* ================= WHY HIREHUB ================= */}
+      <section className="py-14 px-4 sm:px-6 lg:px-8 bg-slate-50/80">
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center max-w-2xl mx-auto mb-8">
+            <div className="text-xs font-bold uppercase tracking-[0.2em] text-violet-600">
+              Why HireHub
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight mt-2">
+              Built for faster hiring and smarter job searching
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {[
+              {
+                icon: FaBuilding,
+                title: 'Verified employer network',
+                body: 'Browse trusted companies, transparent reviews, and real openings from teams that are actively hiring.',
+                tone: 'from-blue-500 to-cyan-500',
+              },
+              {
+                icon: FaUsers,
+                title: 'Career-focused matching',
+                body: 'Refine searches by title, location, scope, and work mode to discover opportunities that match your goals.',
+                tone: 'from-emerald-500 to-teal-500',
+              },
+              {
+                icon: FaShieldAlt,
+                title: 'Clear, confident decisions',
+                body: 'Compare salary ranges, application speed, and company culture signals to choose the right next move.',
+                tone: 'from-violet-500 to-indigo-500',
+              },
+            ].map(({ icon, title, body, tone }) => (
+              <div
+                key={title}
+                className="group rounded-3xl border border-slate-200 bg-white p-6 shadow-[0_12px_30px_rgba(15,23,42,0.04)] transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(37,99,235,0.12)]"
+              >
+                <div className={`mb-5 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br ${tone} text-white shadow-lg shadow-slate-200`}>
+                  {createElement(icon, { className: 'text-lg' })}
+                </div>
+                <h3 className="text-lg font-bold text-slate-900">{title}</h3>
+                <p className="mt-2 text-sm leading-6 text-slate-600">{body}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {['JOB_SEEKER', 'ROLE_JOB_SEEKER'].includes(String(user?.role || '').toUpperCase()) && (
+        <section className="px-4 pt-10 sm:px-6 lg:px-8">
+          <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 overflow-hidden rounded-3xl bg-gradient-to-r from-indigo-950 via-indigo-900 to-slate-900 p-7 text-white shadow-xl shadow-indigo-950/10 sm:flex-row sm:items-center sm:p-9">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-300">Your next step</span>
+              <h2 className="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">Find roles that fit your resume</h2>
+              <p className="mt-2 max-w-xl text-sm leading-6 text-indigo-100">
+                Get a personalized shortlist with skill matches and clear, practical growth areas.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate('/ai-matches')}
+              className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-indigo-800 shadow-md transition hover:-translate-y-0.5 hover:bg-indigo-50"
+            >
+              Match my resume <FaArrowRight className="text-xs" />
+            </button>
+          </div>
+        </section>
+      )}
+
       {/* ================= FEATURED OPPORTUNITIES (LIVE FEED) ================= */}
       <section className="py-14 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <div className="flex items-end justify-between mb-8">
@@ -275,7 +344,7 @@ export default function Home() {
                 <div
                   key={job.id}
                   onClick={() => navigate(`/jobs?jobId=${job.id}`)}
-                  className="bg-white border border-gray-200 hover:border-blue-400 rounded-2xl p-5 transition-all duration-200 hover:shadow-lg cursor-pointer flex flex-col justify-between group"
+                  className="bg-white border border-gray-200 hover:border-blue-400 rounded-2xl p-5 transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(37,99,235,0.10)] cursor-pointer flex flex-col justify-between group"
                 >
                   <div>
                     {/* Header */}
@@ -381,7 +450,7 @@ export default function Home() {
                   onClick={() =>
                     navigate(`/company/${encodeURIComponent(company.name)}`)
                   }
-                  className="bg-gray-50/60 hover:bg-white border border-gray-200 hover:border-blue-400 rounded-2xl p-5 transition-all duration-200 hover:shadow-md cursor-pointer flex items-center justify-between group"
+                  className="bg-gray-50/60 hover:bg-white border border-gray-200 hover:border-blue-400 rounded-2xl p-5 transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_18px_34px_rgba(15,23,42,0.08)] cursor-pointer flex items-center justify-between group"
                 >
                   <div className="flex items-center gap-4">
                     <CompanyLogo companyName={company.name} size="md" />

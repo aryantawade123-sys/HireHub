@@ -2,7 +2,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { FaClock, FaEnvelope } from "react-icons/fa";
 import { toast } from "react-toastify";
-import API_URL from "../api/config";
+import apiClient from "../api/client";
 
 const openResume = (url) => {
   if (!url) return;
@@ -15,9 +15,13 @@ export default function JobApplicantsPage() {
   const navigate = useNavigate();
   const [applicants, setApplicants] = useState([]);
   const [jobTitle, setJobTitle] = useState("");
+  const [updatingMedalistId, setUpdatingMedalistId] = useState(null);
   let user = null;
-  try { user = JSON.parse(localStorage.getItem("user")); } catch {}
-  const token = localStorage.getItem("token");
+  try {
+    user = JSON.parse(localStorage.getItem("user"));
+  } catch (error) {
+    console.warn("Could not read the signed-in employer profile.", error);
+  }
 
   const logoUrl = user?.profilePicture || "/default-logo.png";
   const companyName = user?.companyName || user?.name || "Your Company";
@@ -25,19 +29,13 @@ export default function JobApplicantsPage() {
   useEffect(() => {
     async function fetchApplicantsAndTitle() {
       try {
-        const res = await fetch(`${API_URL}/applications/job/${jobId}`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        const data = await res.json();
+        const { data } = await apiClient.get(`/applications/job/${jobId}`);
         setApplicants(data);
 
         if (data.length > 0) {
           setJobTitle(data[0].jobTitle);
         } else {
-          const jobRes = await fetch(`${API_URL}/jobs/${jobId}`, {
-            headers: { Authorization: `Bearer ${token}` },
-          });
-          const jobData = await jobRes.json();
+          const { data: jobData } = await apiClient.get(`/jobs/${jobId}`);
           setJobTitle(jobData.title || "");
         }
       } catch (err) {
@@ -46,10 +44,32 @@ export default function JobApplicantsPage() {
     }
 
     fetchApplicantsAndTitle();
-  }, [jobId, token]);
+  }, [jobId]);
 
   const handleViewResume = (resumeUrl) => {
     openResume(resumeUrl);
+  };
+
+  const handleSilverMedalistChange = async (event, applicant) => {
+    event.stopPropagation();
+    setUpdatingMedalistId(applicant.id);
+    try {
+      const { data } = await apiClient.put(
+        `/applications/${applicant.id}/silver-medalist`,
+        { selected: !applicant.silverMedalist }
+      );
+      setApplicants((current) =>
+        current.map((item) => item.id === data.id ? data : item)
+      );
+      toast.success(data.silverMedalist
+        ? "Added to your silver-medalist pool."
+        : "Removed from your silver-medalist pool.");
+    } catch (error) {
+      console.error("Could not update silver-medalist selection:", error);
+      toast.error("Could not update the silver-medalist selection.");
+    } finally {
+      setUpdatingMedalistId(null);
+    }
   };
 
   return (
@@ -108,6 +128,11 @@ export default function JobApplicantsPage() {
                     <FaClock className="text-gray-500 flex-shrink-0" /> Applied on:{" "}
                     {new Date(app.appliedAt).toLocaleDateString()}
                   </p>
+                  {app.silverMedalist && (
+                    <span className="mt-1 inline-flex w-fit items-center rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-800">
+                      Silver-medalist
+                    </span>
+                  )}
                   <button
                     onClick={(e) => { e.stopPropagation(); handleViewResume(app.resumeUrl); }}
                     className="text-blue-600 hover:underline text-sm mt-2 min-h-[44px] flex items-center"
@@ -129,6 +154,21 @@ export default function JobApplicantsPage() {
               >
                 {app.status}
               </span>
+              {app.status === "REJECTED" && (
+                <button
+                  type="button"
+                  onClick={(event) => handleSilverMedalistChange(event, app)}
+                  disabled={updatingMedalistId === app.id}
+                  aria-pressed={app.silverMedalist}
+                  className="self-start sm:self-center min-h-[44px] rounded-lg border border-amber-300 px-3 py-2 text-sm font-semibold text-amber-800 transition hover:bg-amber-50 disabled:cursor-wait disabled:opacity-60"
+                >
+                  {updatingMedalistId === app.id
+                    ? "Saving..."
+                    : app.silverMedalist
+                    ? "Remove from talent pool"
+                    : "Save for future roles"}
+                </button>
+              )}
             </div>
           ))}
         </div>

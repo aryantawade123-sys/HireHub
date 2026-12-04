@@ -1,0 +1,327 @@
+import { useRef, useState } from 'react';
+import {
+  FaArrowRight,
+  FaCheck,
+  FaExclamationCircle,
+  FaMicrophone,
+  FaMicrophoneSlash,
+  FaRedoAlt,
+  FaRobot,
+  FaSpinner,
+  FaStar,
+} from 'react-icons/fa';
+import apiClient from '../api/client';
+
+const MAX_QUESTIONS = 5;
+
+export default function MockInterviewPage() {
+  const [roleTitle, setRoleTitle] = useState('');
+  const [jobDescription, setJobDescription] = useState('');
+  const [answer, setAnswer] = useState('');
+  const [history, setHistory] = useState([]);
+  const [currentQuestion, setCurrentQuestion] = useState('');
+  const [latestFeedback, setLatestFeedback] = useState(null);
+  const [complete, setComplete] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [listening, setListening] = useState(false);
+  const [error, setError] = useState('');
+  const recognitionRef = useRef(null);
+
+  const startInterview = async (event) => {
+    event.preventDefault();
+    const cleanRole = roleTitle.trim();
+    if (!cleanRole) {
+      setError('Enter a role title to start your practice interview.');
+      return;
+    }
+    setError('');
+    setLoading(true);
+    try {
+      const { data } = await apiClient.post('/ai/mock-interview', {
+        roleTitle: cleanRole,
+        jobDescription: jobDescription.trim(),
+        history: [],
+        currentQuestion: '',
+        answer: '',
+      });
+      setCurrentQuestion(data.question);
+      setLatestFeedback(null);
+    } catch (requestError) {
+      setError(requestError.response?.data?.message || 'The mock interviewer is unavailable. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const submitAnswer = async (event) => {
+    event.preventDefault();
+    if (!answer.trim() || !currentQuestion || loading) return;
+
+    setError('');
+    setLoading(true);
+    try {
+      const { data } = await apiClient.post('/ai/mock-interview', {
+        roleTitle: roleTitle.trim(),
+        jobDescription: jobDescription.trim(),
+        history,
+        currentQuestion,
+        answer: answer.trim(),
+      });
+      setHistory((previous) => [
+        ...previous,
+        { question: currentQuestion, answer: answer.trim(), feedback: data.feedback || '' },
+      ]);
+      setLatestFeedback(data);
+      setCurrentQuestion(data.question || '');
+      setComplete(data.complete);
+      setAnswer('');
+    } catch (requestError) {
+      setError(requestError.response?.data?.message || 'Your answer could not be reviewed. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const toggleSpeechInput = () => {
+    if (listening) {
+      recognitionRef.current?.stop();
+      setListening(false);
+      return;
+    }
+    const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!Recognition) {
+      setError('Speech input is not supported by this browser. You can still type your answer.');
+      return;
+    }
+
+    setError('');
+    const recognition = new Recognition();
+    recognition.lang = navigator.language || 'en-US';
+    recognition.interimResults = false;
+    recognition.continuous = false;
+    recognition.onresult = (event) => {
+      const transcript = event.results?.[0]?.[0]?.transcript;
+      if (transcript) {
+        setAnswer((previous) => `${previous}${previous ? ' ' : ''}${transcript}`.slice(0, 2000));
+      }
+      setListening(false);
+    };
+    recognition.onerror = () => {
+      setListening(false);
+      setError('Speech input did not work. Please try again or type your answer.');
+    };
+    recognition.onend = () => setListening(false);
+    recognitionRef.current = recognition;
+    setListening(true);
+    recognition.start();
+  };
+
+  const resetInterview = () => {
+    recognitionRef.current?.stop();
+    setRoleTitle('');
+    setJobDescription('');
+    setAnswer('');
+    setHistory([]);
+    setCurrentQuestion('');
+    setLatestFeedback(null);
+    setComplete(false);
+    setListening(false);
+    setError('');
+  };
+
+  const score = latestFeedback?.communicationScore;
+
+  return (
+    <main className="min-h-[calc(100vh-4rem)] bg-slate-50 px-4 py-8 text-slate-900 sm:px-6">
+      <div className="mx-auto max-w-5xl">
+        <section className="relative isolate overflow-hidden rounded-3xl bg-slate-950 px-6 py-8 text-white shadow-xl sm:px-9 sm:py-10">
+          <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_right,rgba(79,70,229,0.4),transparent_48%),radial-gradient(ellipse_at_bottom_left,rgba(16,185,129,0.18),transparent_45%)]" />
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-bold tracking-wide text-indigo-100">
+            <FaRobot className="text-emerald-300" /> AI MOCK INTERVIEWER
+          </span>
+          <div className="mt-4 flex flex-wrap items-end justify-between gap-6">
+            <div>
+              <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Practice with confidence</h1>
+              <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300 sm:text-base">
+                Work through five role-focused questions and get constructive feedback on how clearly you explain your experience.
+              </p>
+            </div>
+            {currentQuestion && !complete && (
+              <span className="rounded-full bg-white/10 px-3 py-2 text-sm font-semibold text-slate-200">
+                Question {history.length + 1} of {MAX_QUESTIONS}
+              </span>
+            )}
+          </div>
+        </section>
+
+        {!currentQuestion && !complete ? (
+          <form onSubmit={startInterview} className="mx-auto mt-7 max-w-2xl rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+            <h2 className="text-xl font-bold text-slate-900">Set up your practice</h2>
+            <p className="mt-1 text-sm text-slate-500">Choose a role and optionally add a job description for more tailored questions.</p>
+            <label htmlFor="practice-role" className="mt-6 block text-sm font-semibold text-slate-700">Role title</label>
+            <input
+              id="practice-role"
+              value={roleTitle}
+              onChange={(event) => setRoleTitle(event.target.value)}
+              maxLength={160}
+              placeholder="e.g. Frontend Engineer"
+              className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-indigo-400 focus:ring-4 focus:ring-indigo-50"
+              required
+            />
+            <label htmlFor="practice-description" className="mt-5 block text-sm font-semibold text-slate-700">Job description <span className="font-normal text-slate-400">· optional</span></label>
+            <textarea
+              id="practice-description"
+              value={jobDescription}
+              onChange={(event) => setJobDescription(event.target.value)}
+              maxLength={2500}
+              rows={4}
+              placeholder="Paste a few key responsibilities or skills…"
+              className="mt-2 w-full resize-y rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-indigo-400 focus:ring-4 focus:ring-indigo-50"
+            />
+            {error && (
+              <p role="alert" className="mt-4 flex items-start gap-2 rounded-xl bg-red-50 px-3.5 py-3 text-sm text-red-700">
+                <FaExclamationCircle className="mt-1 shrink-0" /> {error}
+              </p>
+            )}
+            <button
+              type="submit"
+              disabled={loading}
+              className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-indigo-600/20 transition hover:bg-indigo-700 disabled:opacity-50"
+            >
+              {loading ? <FaSpinner className="animate-spin" /> : <FaArrowRight />}
+              {loading ? 'Preparing your first question…' : 'Start mock interview'}
+            </button>
+          </form>
+        ) : (
+          <div className="mt-7 grid gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
+            <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+              {currentQuestion && (
+                <>
+                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-indigo-600">
+                    <FaRobot /> Interviewer
+                  </div>
+                  <h2 className="mt-3 text-xl font-bold leading-8 text-slate-900">{currentQuestion}</h2>
+                  <form onSubmit={submitAnswer}>
+                    <label htmlFor="mock-answer" className="mt-6 block text-sm font-semibold text-slate-700">Your answer</label>
+                    <textarea
+                      id="mock-answer"
+                      value={answer}
+                      onChange={(event) => setAnswer(event.target.value.slice(0, 2000))}
+                      rows={7}
+                      maxLength={2000}
+                      placeholder="Structure your answer with context, actions you took, and the result…"
+                      className="mt-2 w-full resize-y rounded-xl border border-slate-200 px-4 py-3 text-sm leading-6 outline-none transition focus:border-indigo-400 focus:ring-4 focus:ring-indigo-50"
+                    />
+                    <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+                      <button
+                        type="button"
+                        onClick={toggleSpeechInput}
+                        className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold transition ${
+                          listening ? 'bg-red-50 text-red-700' : 'bg-slate-100 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700'
+                        }`}
+                      >
+                        {listening ? <FaMicrophoneSlash /> : <FaMicrophone />}
+                        {listening ? 'Stop listening' : 'Speak answer'}
+                      </button>
+                      <span className="text-xs text-slate-400">{answer.length}/2000</span>
+                    </div>
+                    {error && (
+                      <p role="alert" className="mt-4 flex items-start gap-2 rounded-xl bg-red-50 px-3.5 py-3 text-sm text-red-700">
+                        <FaExclamationCircle className="mt-1 shrink-0" /> {error}
+                      </p>
+                    )}
+                    <button
+                      type="submit"
+                      disabled={loading || !answer.trim()}
+                      className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3.5 text-sm font-bold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {loading ? <FaSpinner className="animate-spin" /> : <FaArrowRight />}
+                      {loading ? 'Reviewing your answer…' : 'Get feedback and next question'}
+                    </button>
+                  </form>
+                </>
+              )}
+
+              {latestFeedback && (
+                <div className={`${currentQuestion ? 'mt-7 border-t border-slate-100 pt-6' : ''}`}>
+                  {currentQuestion && <h3 className="text-sm font-bold text-slate-900">Feedback on your last answer</h3>}
+                  {latestFeedback.feedback && (
+                    <p className="mt-2 text-sm leading-6 text-slate-600">{latestFeedback.feedback}</p>
+                  )}
+                  {score && (
+                    <div className="mt-4 flex items-center gap-2" aria-label={`Communication clarity score: ${score} out of 5`}>
+                      <span className="text-xs font-semibold text-slate-500">Clarity practice score</span>
+                      {Array.from({ length: 5 }, (_, index) => (
+                        <FaStar key={index} className={index < score ? 'text-amber-400' : 'text-slate-200'} />
+                      ))}
+                      <span className="text-xs font-bold text-slate-700">{score}/5</span>
+                    </div>
+                  )}
+                  <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                    {latestFeedback.strengths?.length > 0 && (
+                      <div className="rounded-xl bg-emerald-50 p-4">
+                        <h4 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-emerald-800"><FaCheck /> Strengths</h4>
+                        <ul className="mt-2 space-y-1 text-sm text-emerald-900">
+                          {latestFeedback.strengths.map((item, index) => <li key={index}>• {item}</li>)}
+                        </ul>
+                      </div>
+                    )}
+                    {latestFeedback.improvements?.length > 0 && (
+                      <div className="rounded-xl bg-indigo-50 p-4">
+                        <h4 className="text-xs font-bold uppercase tracking-wide text-indigo-800">Try next time</h4>
+                        <ul className="mt-2 space-y-1 text-sm text-indigo-900">
+                          {latestFeedback.improvements.map((item, index) => <li key={index}>• {item}</li>)}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {complete && (
+                <div className="text-center">
+                  <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-2xl text-emerald-600"><FaCheck /></span>
+                  <h2 className="mt-4 text-xl font-bold text-slate-900">Practice session complete</h2>
+                  <p className="mt-2 text-sm leading-6 text-slate-600">
+                    You completed {history.length} practice answers for {roleTitle}. Review the feedback above and try another round when ready.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={resetInterview}
+                    className="mt-5 inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-indigo-700"
+                  >
+                    <FaRedoAlt /> Start another practice
+                  </button>
+                </div>
+              )}
+            </section>
+
+            <aside className="space-y-5">
+              <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <h2 className="text-sm font-bold text-slate-900">Session progress</h2>
+                <div className="mt-4 flex gap-2">
+                  {Array.from({ length: MAX_QUESTIONS }, (_, index) => (
+                    <span key={index} className={`h-2 flex-1 rounded-full ${
+                      index < history.length ? 'bg-emerald-500' : index === history.length && !complete ? 'bg-indigo-500' : 'bg-slate-100'
+                    }`} />
+                  ))}
+                </div>
+                <p className="mt-3 text-sm text-slate-500">{history.length} of {MAX_QUESTIONS} answers reviewed</p>
+                <p className="mt-1 text-sm font-semibold text-slate-800">{roleTitle}</p>
+              </section>
+              <section className="rounded-2xl border border-amber-200 bg-amber-50/80 p-5">
+                <h2 className="text-sm font-bold text-amber-950">Practice, not a hiring score</h2>
+                <p className="mt-2 text-xs leading-5 text-amber-900/80">
+                  Feedback is AI-generated coaching on answer structure and clarity. It is not an evaluation of your suitability for a job.
+                </p>
+                <p className="mt-3 text-xs leading-5 text-amber-900/80">
+                  Speech input uses your browser’s speech recognition when available. You can review and edit the transcript before sending it.
+                </p>
+              </section>
+            </aside>
+          </div>
+        )}
+      </div>
+    </main>
+  );
+}

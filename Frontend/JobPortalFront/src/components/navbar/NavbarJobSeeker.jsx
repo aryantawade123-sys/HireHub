@@ -1,6 +1,6 @@
 import { useContext, useState } from 'react';
 import { AuthContext } from '../../context/AuthContext';
-import { FaBriefcase, FaBars, FaTimes, FaBookmark, FaUser, FaSignOutAlt } from 'react-icons/fa';
+import { FaBriefcase, FaBars, FaTimes, FaBookmark, FaUser, FaSignOutAlt, FaMagic, FaMicrophone } from 'react-icons/fa';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import defaultAvatar from '../../pics/deafult-avatar.png';
@@ -38,7 +38,7 @@ export default function NavbarJobSeeker() {
   );
 
   return (
-    <nav className="w-full bg-white border-b border-gray-200 sticky top-0 z-50 shadow-sm">
+    <nav aria-label="Main navigation" className="w-full bg-white border-b border-gray-200 sticky top-0 z-50 shadow-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
 
         {/* ── LEFT: Logo + Links ── */}
@@ -56,6 +56,10 @@ export default function NavbarJobSeeker() {
 
           <div className="hidden md:flex items-center gap-1">
             {navLink('/jobs', 'Find Jobs')}
+            {navLink('/ai-matches', 'AI Matches')}
+            {navLink('/mock-interview', 'Mock Interview')}
+            {navLink('/offer-simulator', 'Offer Simulator')}
+            {navLink('/equity/vesting', 'Equity Vesting')}
             {navLink('/myjobs', 'My Jobs')}
           </div>
         </div>
@@ -151,10 +155,34 @@ export default function NavbarJobSeeker() {
             Find Jobs
           </button>
           <button
+            className="flex items-center gap-2 text-left px-3 py-3 text-sm font-medium text-indigo-700 rounded-lg hover:bg-indigo-50 transition cursor-pointer"
+            onClick={() => { navigate('/ai-matches'); closeMenu(); }}
+          >
+            <FaMagic className="text-indigo-500" /> AI Job Matches
+          </button>
+          <button
             className="text-left px-3 py-3 text-sm font-medium text-gray-700 rounded-lg hover:bg-gray-100 transition cursor-pointer"
             onClick={() => { navigate('/myjobs'); closeMenu(); }}
           >
             My Jobs
+          </button>
+          <button
+            className="flex items-center gap-2 text-left px-3 py-3 text-sm font-medium text-indigo-700 rounded-lg hover:bg-indigo-50 transition cursor-pointer"
+            onClick={() => { navigate('/mock-interview'); closeMenu(); }}
+          >
+            <FaMicrophone className="text-indigo-500" /> Mock Interview
+          </button>
+          <button
+            className="text-left px-3 py-3 text-sm font-medium text-indigo-700 rounded-lg hover:bg-indigo-50 transition cursor-pointer"
+            onClick={() => { navigate('/offer-simulator'); closeMenu(); }}
+          >
+            Offer Simulator
+          </button>
+          <button
+            className="text-left px-3 py-3 text-sm font-medium text-indigo-700 rounded-lg hover:bg-indigo-50 transition cursor-pointer"
+            onClick={() => { navigate('/equity/vesting'); closeMenu(); }}
+          >
+            Equity Vesting Calculator
           </button>
           <button
             className="text-left px-3 py-3 text-sm font-medium text-gray-700 rounded-lg hover:bg-gray-100 transition cursor-pointer"

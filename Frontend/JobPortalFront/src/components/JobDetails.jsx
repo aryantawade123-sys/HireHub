@@ -252,9 +252,26 @@ export default function JobDetails({
     );
   }
 
-  const salaryDisplay = job.salary
-    ? `${job.salary} (Employer Est.)`
-    : "$110,000 - $145,000 / yr (Glassdoor Est.)";
+  const hasCompensationRange = job.compensationMinimum != null
+    && job.compensationMaximum != null
+    && job.compensationCurrency
+    && job.compensationPeriod;
+  const compensationPeriodLabel = {
+    ANNUAL: "year",
+    MONTHLY: "month",
+    HOURLY: "hour",
+  }[job.compensationPeriod];
+  const salaryDisplay = hasCompensationRange
+    ? `${new Intl.NumberFormat(undefined, {
+      style: "currency",
+      currency: job.compensationCurrency,
+      maximumFractionDigits: 3,
+    }).format(job.compensationMinimum)} - ${new Intl.NumberFormat(undefined, {
+      style: "currency",
+      currency: job.compensationCurrency,
+      maximumFractionDigits: 3,
+    }).format(job.compensationMaximum)} / ${compensationPeriodLabel}`
+    : "Not disclosed";
 
   return (
     <div className="bg-white border border-gray-200 rounded-2xl shadow-xs overflow-hidden">
@@ -426,7 +443,7 @@ export default function JobDetails({
 
             <div>
               <p className="text-[11px] font-bold text-emerald-800 uppercase tracking-wider">
-                Salary Benchmark
+                Compensation range
               </p>
 
               <p className="text-base font-extrabold text-emerald-950">
@@ -437,7 +454,7 @@ export default function JobDetails({
           </div>
 
           <div className="text-xs text-emerald-700 font-medium">
-            Based on similar roles & market rates
+            {hasCompensationRange ? "Range provided by the employer" : "No compensation range shared by the employer"}
           </div>
 
         </div>

@@ -11,6 +11,9 @@ import { useEffect, useState } from "react";
 
 import Home from "./pages/Home";
 import Jobs from "./pages/Jobs";
+import AiJobMatchesPage from "./pages/AiJobMatchesPage";
+import RecruiterAgentPage from "./pages/RecruiterAgentPage";
+import MockInterviewPage from "./pages/MockInterviewPage";
 import CompanyProfile from "./pages/CompanyProfile";
 
 import JobDetails from "./components/JobDetails";
@@ -32,10 +35,14 @@ import UpdateJobPage from "./pages/UpdateJobPage";
 import EmployerApplicantsPage from "./pages/EmployerApplicantsPage";
 import JobApplicantsPage from "./pages/JobApplicantsPage";
 import ApplicationDetailsEmployerPage from "./pages/ApplicationDetailsEmployerPage";
+import OfferSimulatorPage from "./pages/OfferSimulatorPage";
+import EsopVestingPage from "./pages/EsopVestingPage";
+import RepositoryReviewPage from "./pages/RepositoryReviewPage";
 
 import NotificationToastManager from "./components/NotificationToastManager";
 import RequireRole from "./components/RequireRole";
 import ErrorBoundary from "./components/ErrorBoundary";
+import VoiceNavigation from "./components/VoiceNavigation";
 
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -167,6 +174,11 @@ function App() {
           setShowEmployerModal(true)
         }
       />
+      <VoiceNavigation />
+
+      <a className="skip-link" href="#main-content">
+        Skip to main content
+      </a>
 
       <ToastContainer
         position="top-center"
@@ -177,7 +189,8 @@ function App() {
       <NotificationToastManager />
 
       <ErrorBoundary>
-        <Routes>
+        <div id="main-content" tabIndex="-1">
+          <Routes>
 
           {/* ==================================================
               PUBLIC ROUTES
@@ -191,6 +204,24 @@ function App() {
           <Route
             path="/jobs"
             element={<Jobs />}
+          />
+
+          <Route
+            path="/ai-matches"
+            element={
+              <RequireRole role="JOB_SEEKER">
+                <AiJobMatchesPage />
+              </RequireRole>
+            }
+          />
+
+          <Route
+            path="/mock-interview"
+            element={
+              <RequireRole role="JOB_SEEKER">
+                <MockInterviewPage />
+              </RequireRole>
+            }
           />
 
           <Route
@@ -304,10 +335,46 @@ function App() {
           />
 
           <Route
+            path="/employer/ai-assistant"
+            element={
+              <RequireRole role="EMPLOYER">
+                <RecruiterAgentPage />
+              </RequireRole>
+            }
+          />
+
+          <Route
+            path="/employer/repository-review"
+            element={
+              <RequireRole role="EMPLOYER">
+                <RepositoryReviewPage />
+              </RequireRole>
+            }
+          />
+
+          <Route
             path="/employer/jobs/:jobId/applicants"
             element={
               <RequireRole role="EMPLOYER">
                 <JobApplicantsPage />
+              </RequireRole>
+            }
+          />
+
+          <Route
+            path="/offer-simulator"
+            element={
+              <RequireRole role="JOB_SEEKER">
+                <OfferSimulatorPage />
+              </RequireRole>
+            }
+          />
+
+          <Route
+            path="/equity/vesting"
+            element={
+              <RequireRole role="JOB_SEEKER">
+                <EsopVestingPage />
               </RequireRole>
             }
           />
@@ -321,7 +388,8 @@ function App() {
             }
           />
 
-        </Routes>
+          </Routes>
+        </div>
       </ErrorBoundary>
 
 

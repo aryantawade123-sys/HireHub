@@ -117,6 +117,20 @@ export default function ApplicationDetailsEmployerPage() {
             </p>
           </div>
 
+          {application.screeningAnswers?.length > 0 && (
+            <section className="mt-6 rounded-2xl border border-indigo-100 bg-indigo-50/50 p-4 sm:p-5">
+              <h3 className="text-sm font-bold text-slate-900">Screening answers</h3>
+              <dl className="mt-3 space-y-4">
+                {application.screeningAnswers.map(({ question, answer }, index) => (
+                  <div key={`${question}-${index}`}>
+                    <dt className="text-xs font-semibold leading-5 text-slate-600">{question}</dt>
+                    <dd className="mt-1 whitespace-pre-wrap text-sm leading-6 text-slate-900">{answer}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          )}
+
           <div className="mt-6 flex flex-col gap-4">
             {/* View Resume */}
             <button

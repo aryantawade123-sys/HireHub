@@ -11,6 +11,8 @@ import com.job.dto.request.SkillGapPlanRequest;
 import com.job.dto.response.SkillGapPlanResponse;
 import com.job.dto.request.SkillPathRequest;
 import com.job.dto.response.SkillPathResponse;
+import com.job.dto.request.RepositoryReviewRequest;
+import com.job.dto.response.RepositoryReviewResponse;
 import com.job.entity.Employer;
 import com.job.service.impl.SkillGapRecommendationService;
 import com.job.service.impl.SkillPathGraphService;
@@ -19,6 +21,7 @@ import com.job.entity.User;
 import com.job.service.impl.JobDescriptionDraftService;
 import com.job.service.impl.RecruiterAgentService;
 import com.job.service.impl.ResumeJobRecommendationService;
+import com.job.service.impl.PublicRepositoryReviewService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
@@ -43,6 +46,7 @@ public class AiRecommendationController {
     private final MockInterviewService mockInterviewService;
     private final SkillGapRecommendationService skillGapRecommendationService;
     private final SkillPathGraphService skillPathGraphService;
+    private final PublicRepositoryReviewService publicRepositoryReviewService;
 
     @PreAuthorize("hasRole('JOB_SEEKER')")
     @PostMapping(value = "/job-matches", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -86,5 +90,12 @@ public class AiRecommendationController {
     public ResponseEntity<SkillPathResponse> mapSkillPaths(
             @RequestBody @Valid SkillPathRequest request) {
         return ResponseEntity.ok(skillPathGraphService.mapPaths(request));
+    }
+
+    @PreAuthorize("hasRole('EMPLOYER')")
+    @PostMapping("/repository-review")
+    public ResponseEntity<RepositoryReviewResponse> reviewPublicRepository(
+            @RequestBody @Valid RepositoryReviewRequest request) {
+        return ResponseEntity.ok(publicRepositoryReviewService.review(request.repositoryUrl()));
     }
 }

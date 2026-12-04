@@ -92,6 +92,14 @@ public class GlobalExceptionHandler {
         return respond(HttpStatus.SERVICE_UNAVAILABLE, "AI_PROVIDER_UNAVAILABLE", ex.getMessage(), request);
     }
 
+    @ExceptionHandler(RepositoryProviderException.class)
+    public ResponseEntity<ErrorResponse> handleRepositoryProvider(
+            RepositoryProviderException ex, HttpServletRequest request) {
+        log.error("Repository metadata provider request failed for {}", request.getRequestURI(), ex);
+        return respond(HttpStatus.SERVICE_UNAVAILABLE, "REPOSITORY_PROVIDER_UNAVAILABLE",
+                "Repository metadata is temporarily unavailable", request);
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> handleValidation(MethodArgumentNotValidException ex, HttpServletRequest request) {
         List<FieldError> fieldErrorList = ex.getBindingResult().getFieldErrors();
