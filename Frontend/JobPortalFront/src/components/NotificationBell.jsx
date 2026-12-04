@@ -67,7 +67,13 @@ export default function NotificationBell() {
                   </div>
                   <button
                     className="text-xs text-[#6F4E37] hover:underline self-start"
-                    onClick={async () => { try { await markAsRead(n.id); } catch {} }}
+                    onClick={async () => {
+                      try {
+                        await markAsRead(n.id);
+                      } catch {
+                        // ignore mark-as-read errors
+                      }
+                    }}
                   >
                     Mark read
                   </button>

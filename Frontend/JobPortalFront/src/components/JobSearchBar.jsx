@@ -20,7 +20,7 @@ const workModeOptions = [
 ];
 
 const selectStyles = {
-  control: (base, state) => ({
+  control: (base) => ({
     ...base,
     border: 'none',
     boxShadow: 'none',

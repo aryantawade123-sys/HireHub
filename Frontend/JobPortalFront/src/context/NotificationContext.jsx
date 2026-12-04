@@ -2,6 +2,7 @@ import { createContext, useState, useEffect, useContext } from "react";
 import { AuthContext } from "./AuthContext";
 import apiClient from "../api/client";
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const NotificationContext = createContext();
 
 export function NotificationProvider({ children }) {

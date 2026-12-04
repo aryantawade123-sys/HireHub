@@ -17,7 +17,9 @@ export default function ApplicationDetails({ jobId, screeningAnswers = [] }) {
   let user = null;
   try {
     user = JSON.parse(localStorage.getItem("user"));
-  } catch {}
+  } catch {
+    // ignore invalid stored user JSON
+  }
 
   const token = localStorage.getItem("token");
 

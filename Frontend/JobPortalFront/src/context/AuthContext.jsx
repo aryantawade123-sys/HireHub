@@ -1,6 +1,7 @@
 import { createContext, useState, useEffect, useRef } from "react";
 import { jwtDecode } from "jwt-decode";
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const AuthContext = createContext();
 
 export function AuthProvider({ children }) {

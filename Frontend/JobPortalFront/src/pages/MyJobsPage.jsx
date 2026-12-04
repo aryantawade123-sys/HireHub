@@ -535,13 +535,6 @@ export default function MyJobsPage() {
     });
   }, [appliedJobs]);
 
-  const pendingApplications = useMemo(() => {
-    return appliedJobs.filter(
-      (application) =>
-        getApplicationStatus(application) === "PENDING"
-    );
-  }, [appliedJobs]);
-
   const filteredSavedJobs = useMemo(() => {
     const query = searchTerm.trim().toLowerCase();
 

@@ -11,7 +11,11 @@ export default function EmployerApplicantsPage() {
   const navigate = useNavigate();
 
   let user = null;
-  try { user = JSON.parse(localStorage.getItem("user")); } catch {}
+  try {
+    user = JSON.parse(localStorage.getItem("user"));
+  } catch {
+    // ignore invalid stored user JSON
+  }
   const logoUrl = user?.profilePicture || "/default-logo.png";
   const companyName = user?.companyName || user?.name || "Your Company";
 

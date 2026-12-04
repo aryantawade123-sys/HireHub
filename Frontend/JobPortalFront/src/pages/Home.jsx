@@ -18,6 +18,7 @@ import CompanyLogo from '../components/CompanyLogo';
 import API_URL from '../api/config';
 
 // Deterministic rating helper to provide authentic Glassdoor-style ratings
+// eslint-disable-next-line react-refresh/only-export-components
 export const getCompanyRating = (name = '') => {
   if (!name) return { rating: '4.2', reviews: '342' };
   let hash = 0;
