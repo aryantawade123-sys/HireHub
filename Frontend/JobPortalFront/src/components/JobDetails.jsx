@@ -122,6 +122,15 @@ export default function JobDetails({
   const handleApply = () => {
     if (!job?.id) return;
 
+    if (!localStorage.getItem("token")) {
+      localStorage.setItem("redirectAfterLogin", `/apply/${job.id}`);
+      infoToast("Please sign in as a Job Seeker to apply.");
+      window.dispatchEvent(
+        new CustomEvent("hirehub:open-auth-modal", { detail: { role: "JOB_SEEKER" } })
+      );
+      return;
+    }
+
     if (!isJobActive && !hasApplied) {
       infoToast("This job is no longer accepting applications.");
       return;
@@ -145,7 +154,10 @@ export default function JobDetails({
     }
 
     if (!localStorage.getItem("token")) {
-      infoToast("You need to be logged in to save jobs.");
+      infoToast("Please sign in as a Job Seeker to save jobs.");
+      window.dispatchEvent(
+        new CustomEvent("hirehub:open-auth-modal", { detail: { role: "JOB_SEEKER" } })
+      );
       return;
     }
 

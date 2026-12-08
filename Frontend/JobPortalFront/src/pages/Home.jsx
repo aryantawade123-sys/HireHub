@@ -1,16 +1,12 @@
-import { createElement, useState, useEffect, useContext } from 'react';
+import { useState, useEffect, useContext, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   FaSearch,
   FaMapMarkerAlt,
-  FaStar,
   FaArrowRight,
   FaBolt,
-  FaBuilding,
   FaCheckCircle,
-  FaShieldAlt,
-  FaUsers,
-  FaChartLine,
+  FaRedo,
 } from 'react-icons/fa';
 import { AuthContext } from '../context/AuthContext';
 import Footer from '../components/Footer';
@@ -33,6 +29,24 @@ export const getCompanyRating = (name = '') => {
   };
 };
 
+const formatCompensation = (job) => {
+  if (job?.salary) return job.salary;
+  if (job?.compensationMinimum == null && job?.compensationMaximum == null) {
+    return 'Competitive Compensation';
+  }
+  const currency = job.compensationCurrency || 'USD';
+  const formatNum = (val) => {
+    const num = Number(val);
+    if (Number.isNaN(num)) return val;
+    return num >= 1000 ? `${Math.round(num / 1000)}k` : `${num}`;
+  };
+  const min = job.compensationMinimum != null ? formatNum(job.compensationMinimum) : null;
+  const max = job.compensationMaximum != null ? formatNum(job.compensationMaximum) : null;
+  const range = min && max ? `${currency} ${min} – ${max}` : `${currency} ${min || max}`;
+  const period = job.compensationPeriod ? ` / ${String(job.compensationPeriod).toLowerCase()}` : '';
+  return `${range}${period}`;
+};
+
 export default function Home() {
   const navigate = useNavigate();
   const { user } = useContext(AuthContext);
@@ -41,25 +55,31 @@ export default function Home() {
   const [location, setLocation] = useState('');
   const [featuredJobs, setFeaturedJobs] = useState([]);
   const [loadingJobs, setLoadingJobs] = useState(true);
+  const [jobsError, setJobsError] = useState(false);
 
-  // Fetch featured jobs for homepage
-  useEffect(() => {
-    const fetchFeatured = async () => {
-      try {
-        setLoadingJobs(true);
-        const res = await fetch(`${API_URL}/jobs?page=0&size=6`);
-        if (res.ok) {
-          const data = await res.json();
-          setFeaturedJobs(data.content || []);
-        }
-      } catch (err) {
-        console.error('Failed to load featured jobs on home:', err);
-      } finally {
-        setLoadingJobs(false);
+  const fetchFeatured = useCallback(async () => {
+    try {
+      setLoadingJobs(true);
+      setJobsError(false);
+      const res = await fetch(`${API_URL}/jobs?page=0&size=6`, {
+        signal: typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(30000) : undefined,
+      });
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
       }
-    };
-    fetchFeatured();
+      const data = await res.json();
+      setFeaturedJobs(data.content || []);
+    } catch (err) {
+      console.error('Failed to load featured jobs on home:', err);
+      setJobsError(true);
+    } finally {
+      setLoadingJobs(false);
+    }
   }, []);
+
+  useEffect(() => {
+    fetchFeatured();
+  }, [fetchFeatured]);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
@@ -73,83 +93,98 @@ export default function Home() {
     navigate(`/jobs?title=${encodeURIComponent(tag)}`);
   };
 
-  const topCompanies = [
-    { name: 'Google', industry: 'Internet & Cloud Services', openRoles: '14 roles' },
-    { name: 'NovaStack Labs', industry: 'Enterprise Software & DevOps', openRoles: '8 roles' },
-    { name: 'Meta', industry: 'Social Technologies & AI', openRoles: '12 roles' },
-    { name: 'CloudNest Solutions', industry: 'Cloud Architecture & Security', openRoles: '6 roles' },
-    { name: 'ByteBridge Technologies', industry: 'Distributed Systems & FinTech', openRoles: '9 roles' },
-    { name: 'CodeOrbit Systems', industry: 'Full Stack & Developer Tools', openRoles: '7 roles' },
-  ];
+  const handlePostJobClick = () => {
+    const role = String(user?.role || '').toUpperCase();
+    if (role === 'EMPLOYER' || role === 'ROLE_EMPLOYER') {
+      navigate('/create-job');
+      return;
+    }
+    window.dispatchEvent(
+      new CustomEvent('hirehub:open-auth-modal', { detail: { role: 'EMPLOYER' } })
+    );
+  };
+
+  const isJobSeeker = ['JOB_SEEKER', 'ROLE_JOB_SEEKER'].includes(
+    String(user?.role || '').toUpperCase()
+  );
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-gray-900">
-      {/* ================= HERO SECTION (Glassdoor Style) ================= */}
-      <section className="relative bg-gradient-to-b from-blue-900 via-indigo-950 to-slate-900 text-white pt-14 pb-20 px-4 sm:px-6 lg:px-8 overflow-hidden">
-        {/* Decorative background circles */}
-        <div className="absolute top-0 left-1/4 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
+    <div className="min-h-screen bg-white text-gray-900">
+      {/* ================= HERO SECTION (Wellfound-Inspired Minimalist) ================= */}
+      <section className="relative overflow-hidden bg-gradient-to-b from-slate-50 via-white to-gray-50/80 border-b border-gray-200 pt-14 pb-16 px-4 sm:px-6 lg:px-8">
+        {/* Subtle ambient gradient orbs */}
+        <div className="pointer-events-none absolute -top-24 left-1/4 h-80 w-80 rounded-full bg-slate-200/50 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 right-1/4 h-80 w-80 rounded-full bg-zinc-200/40 blur-3xl" />
 
-        <div className="max-w-5xl mx-auto text-center relative z-10">
-          {/* Badge */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-xs font-semibold text-blue-200 mb-6 shadow-xs">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            Over 150+ Verified Tech Opportunities & Real Company Insights
+        <div className="relative z-10 max-w-5xl mx-auto text-center">
+          {/* Floating Status Pills */}
+          <div className="flex flex-wrap items-center justify-center gap-2.5 mb-7">
+            <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-gray-200 shadow-xs text-xs font-semibold text-gray-700">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              Live Job Feed • Updated Daily
+            </span>
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-gray-200 shadow-xs text-xs font-semibold text-gray-700">
+              <FaCheckCircle className="text-gray-900 text-[11px]" />
+              5-Stage Application Tracking
+            </span>
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-zinc-900 text-white shadow-xs text-xs font-semibold">
+              <FaBolt className="text-amber-300 text-[11px]" />
+              1-Click Recruiter Demo Available
+            </span>
           </div>
 
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-tight">
-            Find a job that fits your life.
+          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-gray-950 leading-[1.08]">
+            Where great companies meet great developers.
           </h1>
 
-          <p className="mt-4 text-base sm:text-xl text-gray-300 max-w-2xl mx-auto font-normal">
-            Search millions of jobs, salary benchmarks, and verified company culture reviews — all in one place.
+          <p className="mt-5 text-base sm:text-lg text-gray-600 max-w-2xl mx-auto">
+            Discover transparent tech roles, track every stage from application to offer, and connect directly with hiring teams.
           </p>
 
-          {/* ================= GLASSDOOR SEARCH BAR ================= */}
+          {/* Inline Quick-Search Bar */}
           <div className="mt-9 max-w-4xl mx-auto">
             <form
               onSubmit={handleSearchSubmit}
-              className="bg-white p-2 rounded-2xl shadow-2xl flex flex-col md:flex-row items-center gap-2 border border-gray-100"
+              className="bg-white p-2 rounded-2xl shadow-[0_16px_40px_rgba(15,23,42,0.08)] flex flex-col md:flex-row items-center gap-2 border border-gray-200"
             >
-              {/* Keyword Input */}
-              <div className="flex items-center px-4 py-3 w-full md:w-1/2 border-b md:border-b-0 md:border-r border-gray-200">
-                <FaSearch className="text-gray-400 mr-3 text-lg flex-shrink-0" />
+              <div className="flex items-center px-4 py-2.5 w-full md:w-1/2 border-b md:border-b-0 md:border-r border-gray-200">
+                <FaSearch className="text-gray-400 mr-3 text-base flex-shrink-0" />
                 <div className="w-full text-left">
-                  <label className="block text-[10px] font-bold uppercase tracking-wider text-gray-400">
-                    What
+                  <label htmlFor="hero-keyword" className="block text-[10px] font-bold uppercase tracking-wider text-gray-400">
+                    Role or Keyword
                   </label>
                   <input
+                    id="hero-keyword"
                     type="text"
                     value={keyword}
                     onChange={(e) => setKeyword(e.target.value)}
-                    placeholder="Job title, keywords, or company"
+                    placeholder="Java, React, Backend Engineer..."
                     className="w-full text-sm text-gray-900 bg-transparent outline-none placeholder:text-gray-400 font-medium"
                   />
                 </div>
               </div>
 
-              {/* Location Input */}
-              <div className="flex items-center px-4 py-3 w-full md:w-5/12">
-                <FaMapMarkerAlt className="text-gray-400 mr-3 text-lg flex-shrink-0" />
+              <div className="flex items-center px-4 py-2.5 w-full md:w-5/12">
+                <FaMapMarkerAlt className="text-gray-400 mr-3 text-base flex-shrink-0" />
                 <div className="w-full text-left">
-                  <label className="block text-[10px] font-bold uppercase tracking-wider text-gray-400">
-                    Where
+                  <label htmlFor="hero-location" className="block text-[10px] font-bold uppercase tracking-wider text-gray-400">
+                    Location
                   </label>
                   <input
+                    id="hero-location"
                     type="text"
                     value={location}
                     onChange={(e) => setLocation(e.target.value)}
-                    placeholder='City, state, or "Remote"'
+                    placeholder='City or "Remote"'
                     className="w-full text-sm text-gray-900 bg-transparent outline-none placeholder:text-gray-400 font-medium"
                   />
                 </div>
               </div>
 
-              {/* Submit Button */}
               <div className="w-full md:w-auto p-1">
                 <button
                   type="submit"
-                  className="w-full md:w-auto px-8 py-3.5 bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-bold text-sm rounded-xl transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
+                  className="w-full md:w-auto px-7 py-3.5 bg-zinc-950 hover:bg-zinc-800 active:bg-black text-white font-semibold text-sm rounded-xl transition flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
                 >
                   <FaSearch className="text-xs" />
                   Search Jobs
@@ -157,23 +192,15 @@ export default function Home() {
               </div>
             </form>
 
-            {/* Popular Searches Pills */}
+            {/* Popular Searches */}
             <div className="flex items-center justify-center flex-wrap gap-2 mt-4 text-xs">
-              <span className="text-gray-400 font-medium mr-1">Popular searches:</span>
-              {[
-                'Remote',
-                'Software Engineer',
-                'Frontend Developer',
-                'Java Developer',
-                'Full Stack',
-                'Data Science',
-                'Product Manager',
-              ].map((tag) => (
+              <span className="text-gray-500 font-medium mr-1">Trending:</span>
+              {['Remote', 'Java Developer', 'Spring Boot', 'React', 'Full Stack', 'DevOps'].map((tag) => (
                 <button
                   key={tag}
                   type="button"
                   onClick={() => handleQuickTagClick(tag)}
-                  className="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-gray-200 border border-white/15 transition cursor-pointer"
+                  className="px-3 py-1 rounded-full bg-white hover:bg-gray-100 text-gray-700 border border-gray-200 transition cursor-pointer font-medium"
                 >
                   {tag}
                 </button>
@@ -183,140 +210,139 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ================= KEY VALUE PROPOSITION STRIP ================= */}
-      <section className="bg-white border-b border-gray-200 py-6 px-4 sm:px-6">
-        <div className="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-          <div className="flex items-center justify-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center flex-shrink-0">
-              <FaCheckCircle className="text-lg" />
-            </div>
-            <div className="text-left">
-              <p className="text-sm font-bold text-gray-900">100% Verified Jobs</p>
-              <p className="text-xs text-gray-500">From vetted tech teams</p>
-            </div>
-          </div>
-
-          <div className="flex items-center justify-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0">
-              <FaChartLine className="text-lg" />
-            </div>
-            <div className="text-left">
-              <p className="text-sm font-bold text-gray-900">Salary Transparency</p>
-              <p className="text-xs text-gray-500">Real compensation stats</p>
-            </div>
-          </div>
-
-          <div className="flex items-center justify-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center flex-shrink-0">
-              <FaStar className="text-lg" />
-            </div>
-            <div className="text-left">
-              <p className="text-sm font-bold text-gray-900">Company Ratings</p>
-              <p className="text-xs text-gray-500">Culture & workplace reviews</p>
-            </div>
-          </div>
-
-          <div className="flex items-center justify-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center flex-shrink-0">
-              <FaBolt className="text-lg" />
-            </div>
-            <div className="text-left">
-              <p className="text-sm font-bold text-gray-900">Easy Apply</p>
-              <p className="text-xs text-gray-500">Apply in under 60 seconds</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ================= WHY HIREHUB ================= */}
-      <section className="py-14 px-4 sm:px-6 lg:px-8 bg-slate-50/80">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center max-w-2xl mx-auto mb-8">
-            <div className="text-xs font-bold uppercase tracking-[0.2em] text-violet-600">
-              Why HireHub
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight mt-2">
-              Built for faster hiring and smarter job searching
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {[
-              {
-                icon: FaBuilding,
-                title: 'Verified employer network',
-                body: 'Browse trusted companies, transparent reviews, and real openings from teams that are actively hiring.',
-                tone: 'from-blue-500 to-cyan-500',
-              },
-              {
-                icon: FaUsers,
-                title: 'Career-focused matching',
-                body: 'Refine searches by title, location, scope, and work mode to discover opportunities that match your goals.',
-                tone: 'from-emerald-500 to-teal-500',
-              },
-              {
-                icon: FaShieldAlt,
-                title: 'Clear, confident decisions',
-                body: 'Compare salary ranges, application speed, and company culture signals to choose the right next move.',
-                tone: 'from-violet-500 to-indigo-500',
-              },
-            ].map(({ icon, title, body, tone }) => (
-              <div
-                key={title}
-                className="group rounded-3xl border border-slate-200 bg-white p-6 shadow-[0_12px_30px_rgba(15,23,42,0.04)] transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(37,99,235,0.12)]"
-              >
-                <div className={`mb-5 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br ${tone} text-white shadow-lg shadow-slate-200`}>
-                  {createElement(icon, { className: 'text-lg' })}
-                </div>
-                <h3 className="text-lg font-bold text-slate-900">{title}</h3>
-                <p className="mt-2 text-sm leading-6 text-slate-600">{body}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {['JOB_SEEKER', 'ROLE_JOB_SEEKER'].includes(String(user?.role || '').toUpperCase()) && (
-        <section className="px-4 pt-10 sm:px-6 lg:px-8">
-          <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 overflow-hidden rounded-3xl bg-gradient-to-r from-indigo-950 via-indigo-900 to-slate-900 p-7 text-white shadow-xl shadow-indigo-950/10 sm:flex-row sm:items-center sm:p-9">
+      {/* ================= WELLFOUND-STYLE DUAL SPLIT CARDS ================= */}
+      <section className="py-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Left Card: Dark Theme — For Job Seekers */}
+          <div className="rounded-3xl bg-zinc-950 text-white p-7 sm:p-9 flex flex-col justify-between border border-zinc-800 shadow-xl">
             <div>
-              <span className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-300">Your next step</span>
-              <h2 className="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">Find roles that fit your resume</h2>
-              <p className="mt-2 max-w-xl text-sm leading-6 text-indigo-100">
-                Get a personalized shortlist with skill matches and clear, practical growth areas.
+              <span className="inline-block text-[11px] font-bold uppercase tracking-[0.18em] text-zinc-400">
+                For Job Seekers
+              </span>
+              <h2 className="mt-2 text-2xl sm:text-3xl font-bold tracking-tight">
+                Find your next high-impact role
+              </h2>
+              <p className="mt-2.5 text-sm text-zinc-300 leading-relaxed max-w-md">
+                Filter by work mode, compensation range, and stack—then track every application stage in real time.
               </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => navigate('/ai-matches')}
-              className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-indigo-800 shadow-md transition hover:-translate-y-0.5 hover:bg-indigo-50"
-            >
-              Match my resume <FaArrowRight className="text-xs" />
-            </button>
-          </div>
-        </section>
-      )}
 
-      {/* ================= FEATURED OPPORTUNITIES (LIVE FEED) ================= */}
-      <section className="py-14 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        <div className="flex items-end justify-between mb-8">
-          <div>
-            <div className="text-xs font-bold uppercase tracking-wider text-emerald-600">
-              Recent Openings
+              {/* UI Mockup Snippet: Sample Matched Job Card */}
+              <div className="mt-6 rounded-2xl bg-zinc-900 border border-zinc-800 p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-xs font-medium text-zinc-400">NovaStack Labs • Remote</p>
+                    <p className="text-sm font-bold text-white mt-0.5">Senior Backend Engineer</p>
+                  </div>
+                  <span className="text-xs font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-full whitespace-nowrap">
+                    $140k – $175k
+                  </span>
+                </div>
+                <div className="flex flex-wrap gap-1.5 mt-3">
+                  {['Java 17', 'Spring Boot', 'Redis', 'PostgreSQL'].map((tech) => (
+                    <span
+                      key={tech}
+                      className="text-[11px] font-medium text-zinc-300 bg-zinc-800 px-2.5 py-0.5 rounded-md"
+                    >
+                      {tech}
+                    </span>
+                  ))}
+                </div>
+              </div>
             </div>
-            <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight mt-1">
-              Featured Tech Roles
+
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={() => navigate('/jobs')}
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white text-zinc-950 hover:bg-gray-100 font-semibold text-sm transition cursor-pointer"
+              >
+                Browse Open Roles <FaArrowRight className="text-xs" />
+              </button>
+              {isJobSeeker && (
+                <button
+                  type="button"
+                  onClick={() => navigate('/ai-matches')}
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-zinc-700 text-zinc-200 hover:bg-zinc-900 font-semibold text-sm transition cursor-pointer"
+                >
+                  AI Resume Match
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Right Card: Light/Soft-Tinted Theme — For Employers */}
+          <div className="rounded-3xl bg-slate-50 text-gray-900 p-7 sm:p-9 flex flex-col justify-between border border-gray-200 shadow-sm">
+            <div>
+              <span className="inline-block text-[11px] font-bold uppercase tracking-[0.18em] text-gray-500">
+                For Employers
+              </span>
+              <h2 className="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-gray-950">
+                Hire vetted engineers faster
+              </h2>
+              <p className="mt-2.5 text-sm text-gray-600 leading-relaxed max-w-md">
+                Publish roles with transparent compensation, review applicants, and move candidates smoothly across your hiring pipeline.
+              </p>
+
+              {/* UI Mockup Snippet: Candidate Pipeline Stages */}
+              <div className="mt-6 rounded-2xl bg-white border border-gray-200 p-4 shadow-xs">
+                <div className="flex items-center justify-between text-xs text-gray-500 mb-3">
+                  <span className="font-semibold text-gray-800">Active Hiring Pipeline</span>
+                  <span>Auto-notifies candidates</span>
+                </div>
+                <div className="grid grid-cols-3 gap-2">
+                  <div className="rounded-xl bg-gray-50 border border-gray-200 p-2.5 text-center">
+                    <span className="inline-block w-2 h-2 rounded-full bg-gray-400 mb-1" />
+                    <p className="text-xs font-bold text-gray-800">Pending</p>
+                    <p className="text-[11px] text-gray-500">12 applicants</p>
+                  </div>
+                  <div className="rounded-xl bg-blue-50/70 border border-blue-200 p-2.5 text-center">
+                    <span className="inline-block w-2 h-2 rounded-full bg-blue-600 mb-1" />
+                    <p className="text-xs font-bold text-blue-900">Shortlisted</p>
+                    <p className="text-[11px] text-blue-700">5 reviewed</p>
+                  </div>
+                  <div className="rounded-xl bg-emerald-50/70 border border-emerald-200 p-2.5 text-center">
+                    <span className="inline-block w-2 h-2 rounded-full bg-emerald-600 mb-1" />
+                    <p className="text-xs font-bold text-emerald-900">Interview</p>
+                    <p className="text-[11px] text-emerald-700">3 scheduled</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-7">
+              <button
+                type="button"
+                onClick={handlePostJobClick}
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-zinc-950 text-white hover:bg-zinc-800 font-semibold text-sm transition cursor-pointer"
+              >
+                Post a Job <FaArrowRight className="text-xs" />
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ================= FEATURED OPEN ROLES (LIVE 6-CARD GRID) ================= */}
+      <section className="py-10 pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <div className="flex items-end justify-between mb-7">
+          <div>
+            <span className="text-xs font-bold uppercase tracking-[0.18em] text-gray-500">
+              Live Feed
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-bold text-gray-950 tracking-tight mt-1">
+              Featured Open Roles
             </h2>
             <p className="text-sm text-gray-500 mt-1">
-              Top recommended positions looking for immediate candidates.
+              Real-time openings from active engineering teams — click any role to view full details.
             </p>
           </div>
 
           <button
+            type="button"
             onClick={() => navigate('/jobs')}
-            className="hidden sm:inline-flex items-center gap-2 text-sm font-bold text-blue-600 hover:text-blue-700 transition cursor-pointer"
+            className="hidden sm:inline-flex items-center gap-2 text-sm font-semibold text-zinc-900 hover:text-zinc-600 transition cursor-pointer"
           >
-            Explore all jobs <FaArrowRight className="text-xs" />
+            View all open roles <FaArrowRight className="text-xs" />
           </button>
         </div>
 
@@ -337,6 +363,30 @@ export default function Home() {
               </div>
             ))}
           </div>
+        ) : jobsError ? (
+          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-start gap-3.5">
+              <div className="w-10 h-10 rounded-xl bg-white border border-slate-200 text-slate-700 flex items-center justify-center flex-shrink-0 shadow-xs">
+                <FaRedo className="text-sm animate-spin" />
+              </div>
+              <div>
+                <h3 className="text-base font-bold text-slate-900">
+                  Waking up server / Loading live roles...
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
+                  Our backend may be warming up from a cold start. Click Retry in a moment to load featured roles.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={fetchFeatured}
+              className="self-start sm:self-auto px-5 py-2.5 bg-zinc-950 hover:bg-zinc-800 text-white rounded-xl text-xs font-semibold flex items-center gap-2 transition cursor-pointer whitespace-nowrap"
+            >
+              <FaRedo className="text-xs" />
+              Retry
+            </button>
+          </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {featuredJobs.map((job) => {
@@ -345,10 +395,9 @@ export default function Home() {
                 <div
                   key={job.id}
                   onClick={() => navigate(`/jobs?jobId=${job.id}`)}
-                  className="bg-white border border-gray-200 hover:border-blue-400 rounded-2xl p-5 transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(37,99,235,0.10)] cursor-pointer flex flex-col justify-between group"
+                  className="bg-white border border-gray-200 hover:border-zinc-900 rounded-2xl p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_32px_rgba(15,23,42,0.08)] cursor-pointer flex flex-col justify-between group"
                 >
                   <div>
-                    {/* Header */}
                     <div className="flex items-start gap-3.5 mb-3">
                       <CompanyLogo
                         companyName={job.companyName}
@@ -360,54 +409,45 @@ export default function Home() {
                           <span className="text-xs font-semibold text-gray-700 truncate">
                             {job.companyName}
                           </span>
-                          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded bg-emerald-50 text-emerald-700 text-[11px] font-bold border border-emerald-200">
+                          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-gray-100 text-gray-800 text-[11px] font-bold">
                             ★ {rating}
                           </span>
                         </div>
-                        <h3 className="text-base font-bold text-gray-900 group-hover:text-blue-600 transition truncate mt-0.5">
+                        <h3 className="text-base font-bold text-gray-950 group-hover:underline transition truncate mt-0.5">
                           {job.title}
                         </h3>
                       </div>
                     </div>
 
-                    {/* Location & Tags */}
                     <div className="flex items-center gap-1.5 text-xs text-gray-500 mb-3 truncate">
-                      <FaMapMarkerAlt className="text-blue-500 text-[11px] flex-shrink-0" />
+                      <FaMapMarkerAlt className="text-gray-400 text-[11px] flex-shrink-0" />
                       <span className="truncate">{job.location || 'Remote'}</span>
                     </div>
 
-                    {/* Compensation & Type */}
                     <div className="flex flex-wrap items-center gap-2 mb-4">
-                      {job.salary ? (
-                        <span className="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-100 px-2.5 py-0.5 rounded-full">
-                          {job.salary}
-                        </span>
-                      ) : (
-                        <span className="text-[11px] font-medium text-gray-500 bg-gray-50 border border-gray-100 px-2 py-0.5 rounded-full">
-                          Competitive Salary
-                        </span>
-                      )}
+                      <span className="text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                        {formatCompensation(job)}
+                      </span>
 
                       {job.workMode && (
-                        <span className="text-[11px] font-semibold text-blue-700 bg-blue-50 border border-blue-100 px-2 py-0.5 rounded-full">
+                        <span className="text-[11px] font-semibold text-gray-800 bg-gray-100 border border-gray-200 px-2.5 py-0.5 rounded-full">
                           {job.workMode}
                         </span>
                       )}
 
                       {job.type && (
-                        <span className="text-[11px] font-semibold text-gray-600 bg-gray-100 px-2 py-0.5 rounded-full">
+                        <span className="text-[11px] font-medium text-gray-600 bg-gray-50 border border-gray-200 px-2.5 py-0.5 rounded-full">
                           {String(job.type).replace(/_/g, ' ')}
                         </span>
                       )}
                     </div>
                   </div>
 
-                  {/* Card Bottom */}
                   <div className="flex items-center justify-between pt-3 border-t border-gray-100 text-xs text-gray-500">
-                    <span className="inline-flex items-center gap-1 text-emerald-600 font-semibold">
+                    <span className="inline-flex items-center gap-1 text-gray-800 font-semibold">
                       <FaBolt className="text-[10px]" /> Easy Apply
                     </span>
-                    <span className="group-hover:text-blue-600 font-medium flex items-center gap-1">
+                    <span className="group-hover:text-zinc-950 font-medium">
                       View details →
                     </span>
                   </div>
@@ -419,103 +459,12 @@ export default function Home() {
 
         <div className="text-center mt-8 sm:hidden">
           <button
+            type="button"
             onClick={() => navigate('/jobs')}
-            className="w-full py-3 bg-white border border-gray-300 font-semibold text-sm rounded-xl text-gray-700 hover:bg-gray-50"
+            className="w-full py-3 bg-zinc-950 text-white font-semibold text-sm rounded-xl hover:bg-zinc-800 transition cursor-pointer"
           >
-            Explore all {featuredJobs.length > 0 ? '150+' : ''} jobs
+            View all open roles
           </button>
-        </div>
-      </section>
-
-      {/* ================= TOP RATED EMPLOYERS (Glassdoor Style) ================= */}
-      <section className="bg-white border-y border-gray-200 py-14 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center max-w-2xl mx-auto mb-10">
-            <div className="text-xs font-bold uppercase tracking-wider text-blue-600">
-              Employer Directory
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight mt-1">
-              Top Rated Companies Hiring on HireHub
-            </h2>
-            <p className="text-sm text-gray-500 mt-1">
-              Explore corporate culture, salary benchmarks, and open job requisitions.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {topCompanies.map((company) => {
-              const { rating, reviews } = getCompanyRating(company.name);
-              return (
-                <div
-                  key={company.name}
-                  onClick={() =>
-                    navigate(`/company/${encodeURIComponent(company.name)}`)
-                  }
-                  className="bg-gray-50/60 hover:bg-white border border-gray-200 hover:border-blue-400 rounded-2xl p-5 transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_18px_34px_rgba(15,23,42,0.08)] cursor-pointer flex items-center justify-between group"
-                >
-                  <div className="flex items-center gap-4">
-                    <CompanyLogo companyName={company.name} size="md" />
-                    <div>
-                      <h4 className="text-base font-bold text-gray-900 group-hover:text-blue-600 transition">
-                        {company.name}
-                      </h4>
-                      <p className="text-xs text-gray-500">{company.industry}</p>
-                      <div className="flex items-center gap-2 mt-1">
-                        <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                          ★ {rating}
-                        </span>
-                        <span className="text-[11px] text-gray-400">
-                          {reviews} reviews
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <span className="text-xs font-semibold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-full group-hover:bg-blue-600 group-hover:text-white transition">
-                    {company.openRoles}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* ================= EMPLOYER CTA BANNER ================= */}
-      <section className="py-14 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
-        <div className="bg-gradient-to-r from-blue-600 to-indigo-700 rounded-3xl p-8 sm:p-12 text-white shadow-xl flex flex-col md:flex-row items-center justify-between gap-8">
-          <div className="max-w-xl text-center md:text-left">
-            <span className="text-xs font-bold uppercase tracking-wider text-blue-200">
-              For Employers & Recruiters
-            </span>
-            <h3 className="text-2xl sm:text-3xl font-extrabold mt-1">
-              Hire the top 5% of tech talent faster.
-            </h3>
-            <p className="text-sm sm:text-base text-blue-100 mt-2">
-              Post your open roles to thousands of verified software engineers, product designers, and engineering leaders.
-            </p>
-          </div>
-
-          <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
-            <button
-              onClick={() => {
-                if (user?.role === 'EMPLOYER' || user?.role === 'ROLE_EMPLOYER') {
-                  navigate('/create-job');
-                } else {
-                  navigate('/jobs');
-                }
-              }}
-              className="px-7 py-3.5 bg-white text-blue-700 hover:bg-gray-100 font-bold text-sm rounded-xl transition shadow-md whitespace-nowrap cursor-pointer text-center"
-            >
-              Post a Job for Free
-            </button>
-            <button
-              onClick={() => navigate('/jobs')}
-              className="px-7 py-3.5 bg-blue-700/60 hover:bg-blue-700 border border-white/20 text-white font-bold text-sm rounded-xl transition whitespace-nowrap cursor-pointer text-center"
-            >
-              Browse Candidates
-            </button>
-          </div>
         </div>
       </section>
 

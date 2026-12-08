@@ -4,9 +4,12 @@ import com.job.exception.ResourceNotFoundException;
 import com.job.dto.request.EmployerRegisterRequestDTO;
 import com.job.dto.request.JobSeekerRegisterRequestDTO;
 import com.job.dto.request.LoginRequestDTO;
+import com.job.dto.request.RefreshTokenRequestDTO;
 import com.job.dto.response.AuthResponseDTO;
+import com.job.entity.RefreshToken;
 import com.job.entity.User;
 import com.job.security.JwtUtil;
+import com.job.service.interfaces.IRefreshTokenService;
 import com.job.service.interfaces.IUserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -23,6 +26,7 @@ import org.springframework.web.bind.annotation.*;
 public class AuthController {
 
     private final IUserService userService;
+    private final IRefreshTokenService refreshTokenService;
     private final JwtUtil jwtUtil;
     private final PasswordEncoder passwordEncoder;
 
@@ -57,8 +61,22 @@ public class AuthController {
         }
 
         String token = jwtUtil.generateToken(user.getUsername());
+        RefreshToken refreshToken = refreshTokenService.createRefreshToken(user);
         log.info("Sign-in successful for username: {}", dto.getUsername());
 
-        return ResponseEntity.ok(userService.buildAuthResponse(user, token));
+        AuthResponseDTO response = userService.buildAuthResponse(user, token);
+        response.setRefreshToken(refreshToken.getToken());
+        return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/refresh")
+    public ResponseEntity<AuthResponseDTO> refresh(@RequestBody @Valid RefreshTokenRequestDTO dto) {
+        RefreshToken rotated = refreshTokenService.rotateRefreshToken(dto.getRefreshToken());
+        User user = rotated.getUser();
+        String newAccessToken = jwtUtil.generateToken(user.getUsername());
+
+        AuthResponseDTO response = userService.buildAuthResponse(user, newAccessToken);
+        response.setRefreshToken(rotated.getToken());
+        return ResponseEntity.ok(response);
     }
 }

@@ -6,13 +6,14 @@ import com.job.enums.WorkMode;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.math.BigDecimal;
 import java.util.List;
 
 @Getter
 @Setter
-public class JobResponseDTO {
+public class JobResponseDTO implements Serializable {
     private Long id;
     private String title;
     private String description;

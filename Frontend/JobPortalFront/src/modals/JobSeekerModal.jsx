@@ -73,14 +73,13 @@ export default function JobSeekerModal({ isOpen, onClose }) {
     }
   };
 
-  const handleSignIn = async (e) => {
-    e.preventDefault();
+  const performSignIn = async (credentials) => {
     setSigningIn(true);
     try {
       const loginRes = await fetch(`${API_URL}/auth/signin`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(signinData)
+        body: JSON.stringify(credentials)
       });
 
       if (!loginRes.ok) throw new Error("Invalid credentials");
@@ -133,7 +132,7 @@ export default function JobSeekerModal({ isOpen, onClose }) {
       if (!meRes.ok) throw new Error("Failed to fetch updated user");
 
       const updatedUser = await meRes.json();
-      login(updatedUser, token);
+      login(updatedUser, token, data.refreshToken);
 
       toast.success("Signed in!");
       warnings.forEach((w) => toast.warning(w));
@@ -142,7 +141,7 @@ export default function JobSeekerModal({ isOpen, onClose }) {
       // Redirect to the page user was trying to access, or /jobs as fallback
       const redirectTo = localStorage.getItem('redirectAfterLogin') ||
         location.state?.from ||
-        '/jobs';
+        '/';
       localStorage.removeItem('redirectAfterLogin');
       navigate(redirectTo);
     } catch (err) {
@@ -150,6 +149,17 @@ export default function JobSeekerModal({ isOpen, onClose }) {
     } finally {
       setSigningIn(false);
     }
+  };
+
+  const handleSignIn = async (e) => {
+    e.preventDefault();
+    await performSignIn(signinData);
+  };
+
+  const handleDemoSignIn = async () => {
+    const demoCredentials = { username: 'demo_seeker', password: 'Demo@12345' };
+    setSigninData(demoCredentials);
+    await performSignIn(demoCredentials);
   };
 
   return (
@@ -245,6 +255,16 @@ export default function JobSeekerModal({ isOpen, onClose }) {
                   <><div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />Signing in...</>
                 ) : 'Sign In'}
               </button>
+              <div className="pt-2 border-t border-gray-100">
+                <button
+                  type="button"
+                  disabled={signingIn}
+                  onClick={handleDemoSignIn}
+                  className="w-full py-2 px-3 rounded-xl border border-gray-200 bg-gray-50 hover:bg-gray-100 text-xs font-medium text-gray-600 transition cursor-pointer"
+                >
+                  Recruiter Quick Demo: Sign in as Demo Job Seeker
+                </button>
+              </div>
               <p className="text-center text-xs text-gray-500">
                 No account?{' '}
                 <button type="button" onClick={() => setActiveTab('signup')} className="text-blue-600 font-semibold hover:underline cursor-pointer">

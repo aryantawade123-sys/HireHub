@@ -13,6 +13,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
+@Table(name = "application", indexes = {
+        @Index(name = "idx_application_job_status", columnList = "job_id, status"),
+        @Index(name = "idx_application_job_seeker_applied", columnList = "job_seeker_id, applied_at"),
+        @Index(name = "idx_application_tenant_status", columnList = "tenant_id, status"),
+        @Index(name = "idx_application_status", columnList = "status")
+})
 @Filter(name = "tenantFilter", condition = "tenant_id = :tenantId")
 @Filter(name = "tenantLoadByKeyFilter", condition = "tenant_id = :tenantId")
 @Getter

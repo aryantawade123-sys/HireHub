@@ -51,16 +51,68 @@ please navigate to the [Backend README](./Backend/JobPortal/README.md).
 ### ☁️ Deployment
 - DigitalOcean — Backend (Spring Boot + PostgreSQL)
 - Vercel — Frontend (React)
-- Cloudinary — File & image storage
+- Cloudinary / AWS S3 — File & image storage
 - Custom domain — [jobportal.dev](https://www.jobportal.dev/)
+
+---
+
+## 🏗️ Architecture
+
+```text
++-------------------+       HTTPS / JWT       +----------------------------------+
+|   React 19 SPA    | ----------------------> |     Spring Boot 3.5 REST API     |
+| (Vite + Tailwind) |                         |                                  |
++-------------------+                         |  - CorrelationIdFilter (MDC)     |
+                                              |  - Bucket4j Rate Limiter (429)   |
+                                              |  - JwtAuthFilter + Refresh Token |
+                                              |  - @Cacheable / @CacheEvict      |
+                                              |  - @Async ThreadPoolTaskExecutor |
+                                              +---+------------+-------------+---+
+                                                  |            |             |
+                         +------------------------+            |             +-----------------------+
+                         v                                     v                                     v
+             +-----------------------+             +-----------------------+             +-----------------------+
+             |     PostgreSQL 16     |             |        Redis 7        |             |   Storage Provider    |
+             | (Indexed Entities &   |             | (Job Search & Detail  |             | - AWS S3 (profile s3) |
+             |  Refresh Tokens)      |             |  Cache w/ Fallback)   |             | - Cloudinary (default)|
+             +-----------------------+             +-----------------------+             | - Local Disk (local)  |
+                                                                                         +-----------------------+
+```
+
+---
+
+## 🚀 Local Setup & Environment Variables
+
+1. **Start PostgreSQL and Redis via Docker Compose:**
+   ```bash
+   docker compose up -d
+   ```
+2. **Configure Backend Properties:**
+   Copy `Backend/JobPortal/src/main/resources/application.properties.example` to `application.properties` and configure the environment variables:
+   - **Database:** `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`
+   - **JWT & Refresh Tokens:** `JWT_SECRET`, `JWT_EXPIRATION`, `JWT_REFRESH_EXPIRATION`
+   - **Redis Cache:** `CACHE_TYPE` (`redis` or `simple`), `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD`
+   - **File Storage:** Default uses Cloudinary (`CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`). Activate Spring profile `s3` for AWS S3 (`AWS_S3_BUCKET`, `AWS_S3_REGION`, `AWS_S3_PRESIGN_MINUTES`) or `local` for local disk storage (`LOCAL_STORAGE_DIR`).
+   - **Rate Limiting:** `auth.ratelimit.requests`, `ai.ratelimit.requests`, `jobs.ratelimit.requests`
+   - **Email (SMTP):** `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `APP_EMAIL_FROM`
+3. **Run the Backend:**
+   ```bash
+   cd Backend/JobPortal
+   ./mvnw spring-boot:run
+   ```
+
+### 🔑 Demo Credentials (Seeded on First Run)
+`DataSeeder` populates 150 sample jobs across 15 demo employer accounts and a demo job seeker account when the database is empty (also available via **1-click Recruiter Quick Demo** buttons in the Sign In modals):
+- **Demo Job Seeker:** `demo_seeker` (`seeker@hirehub.demo`) / `Demo@12345`
+- **Demo Employer:** `demo_employer_1`..`demo_employer_15` (`employer1@hirehub.demo`) / `Demo@12345`
 
 ---
 
 ## ✨ Features
 
 ### 👤 Job Seeker
-- **Authentication:** Secure sign up, sign in, and logout flows.
-- **Job Discovery:** Browse, filter, and search jobs by title, location, and type.
+- **Public-First Landing & Job Discovery:** Wellfound-inspired landing page with quick search, dual role cards, and a live **Featured Open Roles** grid; browse, filter, and search jobs by title, location, work mode, and type without signing in.
+- **Authentication & Seamless Sessions:** Secure sign up, sign in, 1-click **Recruiter Quick Demo**, and silent JWT refresh token rotation (`/auth/refresh`).
 - **Job Details:** View full job descriptions, responsibilities, and required skills.
 - **Job Saving:** Save and unsave jobs with instant visual feedback.
 - **Applications:** Apply to jobs, answer optional screening questions, and upload a resume.
@@ -236,6 +288,7 @@ HireHub/
 ├── README.md
 ├── Full_Walkthrough.md
 ├── CLAUDE.md
+├── docker-compose.yml
 ├── Backend/
 │   └── JobPortal/
 ├── Frontend/

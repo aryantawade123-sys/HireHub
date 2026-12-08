@@ -9,6 +9,7 @@ import com.job.entity.User;
 import com.job.enums.Role;
 import com.job.exception.BadRequestException;
 import com.job.repository.UserRepository;
+import com.job.service.interfaces.FileStorageService;
 import com.job.service.interfaces.IProfileService;
 import java.io.IOException;
 import java.io.InputStream;
@@ -24,7 +25,7 @@ import org.springframework.web.multipart.MultipartFile;
 public class ProfileServiceImpl implements IProfileService {
 
     private final UserRepository userRepository;
-    private final CloudinaryService cloudinaryService;
+    private final FileStorageService fileStorageService;
 
     @Override
     @Transactional
@@ -44,7 +45,7 @@ public class ProfileServiceImpl implements IProfileService {
         }
         validateResumeBytes(file, contentType);
         log.info("Uploading resume for user: {}, file: {}", jobSeeker.getUsername(), file.getOriginalFilename());
-        String url = cloudinaryService.uploadResume(file);
+        String url = fileStorageService.uploadResume(file);
         jobSeeker.setResumeUrl(url);
         userRepository.save(jobSeeker);
         return url;
@@ -64,7 +65,7 @@ public class ProfileServiceImpl implements IProfileService {
             throw new BadRequestException("Only image files are allowed");
         }
         log.info("Uploading profile picture for user: {}, file: {}", user.getUsername(), file.getOriginalFilename());
-        String url = cloudinaryService.uploadImage(file);
+        String url = fileStorageService.uploadImage(file);
         user.setProfilePictureUrl(url);
         userRepository.save(user);
         return url;

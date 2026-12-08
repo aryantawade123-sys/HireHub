@@ -164,6 +164,21 @@ function App() {
   const [showEmployerModal, setShowEmployerModal] =
     useState(false);
 
+  useEffect(() => {
+    const handleOpenAuthModal = (event) => {
+      const role = event?.detail?.role;
+      if (role === "EMPLOYER") {
+        setShowEmployerModal(true);
+      } else {
+        setShowJobSeekerModal(true);
+      }
+    };
+    window.addEventListener("hirehub:open-auth-modal", handleOpenAuthModal);
+    return () => {
+      window.removeEventListener("hirehub:open-auth-modal", handleOpenAuthModal);
+    };
+  }, []);
+
   return (
     <Router>
       <Navbar

@@ -3,6 +3,7 @@ package com.job.config;
 import com.job.entity.Employer;
 import com.job.entity.CompanyTenant;
 import com.job.entity.Job;
+import com.job.entity.JobSeeker;
 import com.job.enums.JobType;
 import com.job.enums.Role;
 import com.job.enums.WorkMode;
@@ -13,6 +14,7 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -29,6 +31,7 @@ public class DataSeeder implements CommandLineRunner {
     @Override
     @Transactional
     public void run(String... args) {
+        seedDemoJobSeeker();
 
         Long jobCount = entityManager
                 .createQuery("SELECT COUNT(j) FROM Job j", Long.class)
@@ -156,6 +159,24 @@ public class DataSeeder implements CommandLineRunner {
         System.out.println("HireHub demo data created successfully!");
         System.out.println("150 jobs added.");
         System.out.println("======================================");
+    }
+
+    private void seedDemoJobSeeker() {
+        Long count = entityManager
+                .createQuery("SELECT COUNT(js) FROM JobSeeker js WHERE js.username = :username", Long.class)
+                .setParameter("username", "demo_seeker")
+                .getSingleResult();
+        if (count > 0) {
+            return;
+        }
+        JobSeeker seeker = new JobSeeker();
+        seeker.setName("Demo Job Seeker");
+        seeker.setUsername("demo_seeker");
+        seeker.setEmail("seeker@hirehub.demo");
+        seeker.setPassword(passwordEncoder.encode("Demo@12345"));
+        seeker.setDob(LocalDate.of(1998, 5, 15));
+        seeker.setRole(Role.JOB_SEEKER);
+        entityManager.persist(seeker);
     }
 
     private List<Employer> createEmployers() {

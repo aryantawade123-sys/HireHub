@@ -67,7 +67,10 @@ export default function Jobs() {
 
     const token = localStorage.getItem("token");
     if (!token) {
-      infoToast("You need to be logged in to save jobs.");
+      infoToast("Please sign in as a Job Seeker to save jobs.");
+      window.dispatchEvent(
+        new CustomEvent("hirehub:open-auth-modal", { detail: { role: "JOB_SEEKER" } })
+      );
       return;
     }
 
@@ -493,26 +496,27 @@ export default function Jobs() {
           )}
         </div>
 
-        {/* API ERROR STATE */}
+        {/* COLD-START / RETRY STATE */}
         {error && (
-          <div className="mb-8 rounded-2xl border border-red-200 bg-red-50/80 p-6 text-red-800 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-xl bg-red-100 text-red-600 flex items-center justify-center flex-shrink-0">
-                <FaTimes className="text-lg" />
+          <div className="mb-8 rounded-2xl border border-slate-200 bg-slate-50 p-6 text-slate-800 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-start gap-3.5">
+              <div className="w-10 h-10 rounded-xl bg-white border border-slate-200 text-slate-700 flex items-center justify-center flex-shrink-0 shadow-xs">
+                <FaRedo className="text-sm animate-spin" />
               </div>
               <div>
-                <h4 className="font-bold text-base text-red-900">
-                  Unable to load job listings
+                <h4 className="font-bold text-base text-slate-900">
+                  Waking up server / Loading live roles...
                 </h4>
-                <p className="text-xs sm:text-sm text-red-700 mt-0.5">
-                  {error}
+                <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
+                  Our backend may be warming up from a cold start. Click Retry in a moment to fetch the latest listings.
                 </p>
               </div>
             </div>
 
             <button
+              type="button"
               onClick={() => fetchAllJobs(currentPage, 10)}
-              className="self-start sm:self-auto px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-semibold flex items-center gap-2 transition cursor-pointer shadow-xs"
+              className="self-start sm:self-auto px-5 py-2.5 bg-zinc-950 hover:bg-zinc-800 text-white rounded-xl text-xs font-semibold flex items-center gap-2 transition cursor-pointer shadow-xs whitespace-nowrap"
             >
               <FaRedo className="text-xs" />
               Retry

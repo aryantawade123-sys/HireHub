@@ -24,7 +24,7 @@ public class EmailServiceImpl implements EmailService {
     private String fromName;
 
     @Override
-    @Async
+    @Async("taskExecutor")
     public void sendApplicationConfirmation(String toEmail, String seekerName, String jobTitle, String companyName) {
         String subject = "Application Submitted – " + jobTitle;
         String body = """
@@ -52,11 +52,13 @@ public class EmailServiceImpl implements EmailService {
     }
 
     @Override
-    @Async
+    @Async("taskExecutor")
     public void sendApplicationStatusUpdate(String toEmail, String seekerName, String jobTitle, String newStatus) {
         String subject = "Application Update – " + jobTitle;
         String statusColor = switch (newStatus.toUpperCase()) {
-            case "ACCEPTED" -> "#16a34a";
+            case "OFFERED", "ACCEPTED" -> "#16a34a";
+            case "INTERVIEW" -> "#2563eb";
+            case "REVIEWED" -> "#7c3aed";
             case "REJECTED" -> "#dc2626";
             default -> "#6b7280";
         };

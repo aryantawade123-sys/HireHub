@@ -66,14 +66,13 @@ export default function EmployerModal({ isOpen, onClose }) {
     }
   };
 
-  const handleSignIn = async (e) => {
-    e.preventDefault();
+  const performSignIn = async (credentials) => {
     setSigningIn(true);
     try {
       const loginRes = await fetch(`${API_URL}/auth/signin`, {
         method: "POST",
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(signinData)
+        body: JSON.stringify(credentials)
       });
 
       if (!loginRes.ok) throw new Error("Invalid credentials");
@@ -110,7 +109,7 @@ export default function EmployerModal({ isOpen, onClose }) {
       });
 
       const updatedUser = await meRes.json();
-      login(updatedUser, token);
+      login(updatedUser, token, data.refreshToken);
 
       toast.success("Signed in!");
       warnings.forEach((w) => toast.warning(w));
@@ -121,6 +120,17 @@ export default function EmployerModal({ isOpen, onClose }) {
     } finally {
       setSigningIn(false);
     }
+  };
+
+  const handleSignIn = async (e) => {
+    e.preventDefault();
+    await performSignIn(signinData);
+  };
+
+  const handleDemoSignIn = async () => {
+    const demoCredentials = { username: 'demo_employer_1', password: 'Demo@12345' };
+    setSigninData(demoCredentials);
+    await performSignIn(demoCredentials);
   };
 
   return (
@@ -160,6 +170,16 @@ export default function EmployerModal({ isOpen, onClose }) {
                   </>
                 ) : 'Sign In'}
               </button>
+              <div className="pt-2 border-t border-gray-100">
+                <button
+                  type="button"
+                  disabled={signingIn}
+                  onClick={handleDemoSignIn}
+                  className="w-full py-2 px-3 rounded border border-gray-200 bg-gray-50 hover:bg-gray-100 text-xs font-medium text-gray-600 transition cursor-pointer"
+                >
+                  Recruiter Quick Demo: Sign in as Demo Employer
+                </button>
+              </div>
             </form>
           ) : (
             <form className="space-y-4" onSubmit={handleSignUp}>

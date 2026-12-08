@@ -17,6 +17,8 @@ import com.job.repository.JobRepository;
 import com.job.service.interfaces.IJobService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -45,6 +47,10 @@ public class JobServiceImpl implements IJobService {
 
     @Override
     @Transactional
+    @CacheEvict(value = {
+            "jobs:all", "jobs:search:title", "jobs:search:type",
+            "jobs:search:location", "jobs:search:workmode", "jobs:search:filter", "jobs:byId"
+    }, allEntries = true)
     public Job createJob(JobRequestDTO dto, Employer employer) {
         log.info("Creating job '{}' for employer: {}", dto.getTitle(), employer.getUsername());
         Job job = new Job();
@@ -70,6 +76,7 @@ public class JobServiceImpl implements IJobService {
 
     @Override
     @Transactional(readOnly = true)
+    @Cacheable(value = "jobs:all", key = "#page + ':' + #size")
     public PageResponseDTO<JobResponseDTO> getAllJobsSortedByDate(int page, int size) {
         Pageable pageable = PageRequest.of(page, size, Sort.by("postedAt").descending());
         return toPageResponse(jobRepository.findAllWithEmployer(pageable));
@@ -77,6 +84,7 @@ public class JobServiceImpl implements IJobService {
 
     @Override
     @Transactional(readOnly = true)
+    @Cacheable(value = "jobs:search:title", key = "(#keyword != null ? #keyword.toLowerCase() : '') + ':' + #page + ':' + #size")
     public PageResponseDTO<JobResponseDTO> searchByTitle(String keyword, int page, int size) {
         Pageable pageable = PageRequest.of(page, size);
         return toPageResponse(jobRepository.findByTitleContainingIgnoreCaseWithEmployer(keyword, pageable));
@@ -84,6 +92,7 @@ public class JobServiceImpl implements IJobService {
 
     @Override
     @Transactional(readOnly = true)
+    @Cacheable(value = "jobs:search:type", key = "(#type != null ? #type.toUpperCase() : '') + ':' + #page + ':' + #size")
     public PageResponseDTO<JobResponseDTO> searchByType(String type, int page, int size) {
         try {
             JobType jobType = JobType.valueOf(type.toUpperCase());
@@ -97,6 +106,7 @@ public class JobServiceImpl implements IJobService {
 
     @Override
     @Transactional(readOnly = true)
+    @Cacheable(value = "jobs:search:location", key = "(#location != null ? #location.toLowerCase() : '') + ':' + #page + ':' + #size")
     public PageResponseDTO<JobResponseDTO> searchByLocation(String location, int page, int size) {
         Pageable pageable = PageRequest.of(page, size);
         return toPageResponse(jobRepository.findByLocationContainingIgnoreCaseWithEmployer(location, pageable));
@@ -104,6 +114,7 @@ public class JobServiceImpl implements IJobService {
 
     @Override
     @Transactional(readOnly = true)
+    @Cacheable(value = "jobs:search:workmode", key = "(#workMode != null ? #workMode.toUpperCase() : '') + ':' + #page + ':' + #size")
     public PageResponseDTO<JobResponseDTO> searchByWorkMode(String workMode, int page, int size) {
         try {
             WorkMode mode = WorkMode.valueOf(workMode.toUpperCase());
@@ -117,6 +128,7 @@ public class JobServiceImpl implements IJobService {
 
     @Override
     @Transactional(readOnly = true)
+    @Cacheable(value = "jobs:byId", key = "#id")
     public JobResponseDTO getJobById(Long id) {
         Job job = jobRepository.findByIdWithEmployer(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Job not found"));
@@ -125,6 +137,10 @@ public class JobServiceImpl implements IJobService {
 
     @Override
     @Transactional
+    @CacheEvict(value = {
+            "jobs:all", "jobs:search:title", "jobs:search:type",
+            "jobs:search:location", "jobs:search:workmode", "jobs:search:filter", "jobs:byId"
+    }, allEntries = true)
     public JobResponseDTO updateJob(Long id, JobRequestDTO dto, Employer employer) {
         log.info("Updating job id: {} by employer: {}", id, employer.getUsername());
         Job job = jobRepository.findByIdWithEmployer(id)
@@ -150,6 +166,10 @@ public class JobServiceImpl implements IJobService {
 
     @Override
     @Transactional
+    @CacheEvict(value = {
+            "jobs:all", "jobs:search:title", "jobs:search:type",
+            "jobs:search:location", "jobs:search:workmode", "jobs:search:filter", "jobs:byId"
+    }, allEntries = true)
     public void deleteJob(Long jobId, Employer employer) {
         log.info("Deleting job id: {} by employer: {}", jobId, employer.getUsername());
         Job job = jobRepository.findByIdWithEmployer(jobId)
@@ -172,6 +192,7 @@ public class JobServiceImpl implements IJobService {
 
     @Override
     @Transactional(readOnly = true)
+    @Cacheable(value = "jobs:search:filter", key = "(#keyword ?: '') + ':' + (#location ?: '') + ':' + (#type ?: '') + ':' + (#workMode ?: '') + ':' + (#active ?: '') + ':' + #page + ':' + #size")
     public PageResponseDTO<JobResponseDTO> searchJobs(String keyword, String location, String type, String workMode, Boolean active, int page, int size) {
         JobType jobType = null;
         if (type != null && !type.isBlank()) {
@@ -191,6 +212,10 @@ public class JobServiceImpl implements IJobService {
 
     @Override
     @Transactional
+    @CacheEvict(value = {
+            "jobs:all", "jobs:search:title", "jobs:search:type",
+            "jobs:search:location", "jobs:search:workmode", "jobs:search:filter", "jobs:byId"
+    }, allEntries = true)
     public JobResponseDTO toggleJobStatus(Long jobId, Employer employer) {
         Job job = jobRepository.findById(jobId)
                 .orElseThrow(() -> new ResourceNotFoundException("Job not found"));

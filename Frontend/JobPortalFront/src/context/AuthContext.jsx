@@ -47,8 +47,11 @@ export function AuthProvider({ children }) {
     return () => clearTimeout(logoutTimerRef.current);
   }, []);
 
-  const login = (userObj, token) => {
+  const login = (userObj, token, refreshToken) => {
     localStorage.setItem("token", token);
+    if (refreshToken) {
+      localStorage.setItem("refreshToken", refreshToken);
+    }
     localStorage.setItem("user", JSON.stringify(userObj));
     setUser(userObj);
     scheduleAutoLogout(token);
@@ -57,6 +60,7 @@ export function AuthProvider({ children }) {
   const logout = () => {
     clearTimeout(logoutTimerRef.current);
     localStorage.removeItem("token");
+    localStorage.removeItem("refreshToken");
     localStorage.removeItem("user");
     setUser(null);
   };

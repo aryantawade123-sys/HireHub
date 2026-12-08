@@ -16,6 +16,14 @@ import java.math.BigDecimal;
 import java.util.List;
 
 @Entity
+@Table(name = "job", indexes = {
+        @Index(name = "idx_job_active_posted_at", columnList = "active, posted_at"),
+        @Index(name = "idx_job_active_location", columnList = "active, location"),
+        @Index(name = "idx_job_active_type", columnList = "active, type"),
+        @Index(name = "idx_job_active_work_mode", columnList = "active, work_mode"),
+        @Index(name = "idx_job_employer_id", columnList = "employer_id"),
+        @Index(name = "idx_job_tenant_id", columnList = "tenant_id")
+})
 @Filter(name = "tenantFilter", condition = "tenant_id = :tenantId")
 @Filter(name = "tenantLoadByKeyFilter", condition = "tenant_id = :tenantId")
 @Getter

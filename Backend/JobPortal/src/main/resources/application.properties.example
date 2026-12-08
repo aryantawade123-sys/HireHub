@@ -17,6 +17,19 @@ spring.jpa.open-in-view=true
 # JWT Security
 jwt.secret=${JWT_SECRET:hirehub-super-secure-jwt-signing-secret-key-at-least-256-bits-long-2026}
 jwt.expiration=${JWT_EXPIRATION:86400000}
+jwt.refresh-expiration=${JWT_REFRESH_EXPIRATION:604800000}
+
+# Redis & Caching (set spring.cache.type=simple to run without Redis)
+spring.cache.type=${CACHE_TYPE:redis}
+spring.data.redis.host=${REDIS_HOST:localhost}
+spring.data.redis.port=${REDIS_PORT:6379}
+spring.data.redis.password=${REDIS_PASSWORD:}
+
+# File Storage (Default: Cloudinary | Profile 's3': AWS S3 | Profile 'local': Local Disk)
+app.storage.local-dir=${LOCAL_STORAGE_DIR:uploads}
+aws.s3.bucket=${AWS_S3_BUCKET:hirehub-resumes}
+aws.s3.region=${AWS_S3_REGION:us-east-1}
+aws.s3.presign-minutes=${AWS_S3_PRESIGN_MINUTES:15}
 
 # Cloudinary File Storage (for profile pictures and resumes)
 cloudinary.cloud-name=${CLOUDINARY_CLOUD_NAME:hirehub-cloud}
@@ -38,6 +51,8 @@ auth.ratelimit.requests=10
 auth.ratelimit.window-minutes=1
 ai.ratelimit.requests=5
 ai.ratelimit.window-minutes=1
+jobs.ratelimit.requests=60
+jobs.ratelimit.window-minutes=1
 
 # Anthropic AI features (resume matching, JD drafting, recruiter assistant, interviews, and skill-gap plans)
 anthropic.api-key=${ANTHROPIC_API_KEY:}

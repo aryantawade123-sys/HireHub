@@ -3,8 +3,10 @@ package com.job.service.impl;
 import com.cloudinary.Cloudinary;
 import com.cloudinary.utils.ObjectUtils;
 import com.job.exception.BadRequestException;
+import com.job.service.interfaces.FileStorageService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -14,7 +16,8 @@ import java.util.Map;
 
 @Slf4j
 @Service
-public class CloudinaryService {
+@Profile("!local & !s3")
+public class CloudinaryService implements FileStorageService {
 
     private final Cloudinary cloudinary;
 
@@ -30,6 +33,7 @@ public class CloudinaryService {
         ));
     }
 
+    @Override
     public String uploadImage(MultipartFile file) {
         log.info("Uploading image to Cloudinary: {}", file.getOriginalFilename());
         try {
@@ -46,6 +50,7 @@ public class CloudinaryService {
         }
     }
 
+    @Override
     public String uploadResume(MultipartFile file) {
         log.info("Uploading resume to Cloudinary: {}", file.getOriginalFilename());
         try {
@@ -67,6 +72,11 @@ public class CloudinaryService {
             log.error("Failed to upload resume to Cloudinary", e);
             throw new BadRequestException("Resume upload failed: " + e.getMessage());
         }
+    }
+
+    @Override
+    public String getDownloadUrl(String fileKeyOrUrl) {
+        return fileKeyOrUrl;
     }
 
     public void deleteFile(String publicId) {

@@ -38,7 +38,7 @@ export default function NavbarGuest({ onOpenJobSeeker, onOpenEmployer }) {
               className="px-3 py-2 text-sm font-medium text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition cursor-pointer"
               onClick={onOpenEmployer}
             >
-              For Employers
+              Post a Job
             </button>
           </div>
         </div>

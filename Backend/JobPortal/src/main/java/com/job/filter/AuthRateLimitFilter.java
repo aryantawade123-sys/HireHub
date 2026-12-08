@@ -29,6 +29,8 @@ public class AuthRateLimitFilter extends OncePerRequestFilter {
     private final int windowMinutes;
     private final int aiMaxRequests;
     private final int aiWindowMinutes;
+    private final int jobsMaxRequests;
+    private final int jobsWindowMinutes;
     private final ErrorResponseWriter errorResponseWriter;
 
     public AuthRateLimitFilter(
@@ -36,11 +38,15 @@ public class AuthRateLimitFilter extends OncePerRequestFilter {
             @Value("${auth.ratelimit.window-minutes:1}") int windowMinutes,
             @Value("${ai.ratelimit.requests:5}") int aiMaxRequests,
             @Value("${ai.ratelimit.window-minutes:1}") int aiWindowMinutes,
+            @Value("${jobs.ratelimit.requests:60}") int jobsMaxRequests,
+            @Value("${jobs.ratelimit.window-minutes:1}") int jobsWindowMinutes,
             ErrorResponseWriter errorResponseWriter) {
         this.maxRequests = maxRequests;
         this.windowMinutes = windowMinutes;
         this.aiMaxRequests = aiMaxRequests;
         this.aiWindowMinutes = aiWindowMinutes;
+        this.jobsMaxRequests = jobsMaxRequests;
+        this.jobsWindowMinutes = jobsWindowMinutes;
         this.errorResponseWriter = errorResponseWriter;
         this.bucketCache = Caffeine.newBuilder()
                 .expireAfterAccess(10, TimeUnit.MINUTES)
@@ -52,7 +58,9 @@ public class AuthRateLimitFilter extends OncePerRequestFilter {
         String path = request.getServletPath();
         return !(path.equals("/auth/signin")
                 || path.startsWith("/auth/signup")
-                || (request.getMethod().equalsIgnoreCase("POST") && path.startsWith("/ai/")));
+                || path.equals("/auth/refresh")
+                || (request.getMethod().equalsIgnoreCase("POST") && path.startsWith("/ai/"))
+                || isPublicJobSearch(request, path));
     }
 
     @Override
@@ -61,28 +69,65 @@ public class AuthRateLimitFilter extends OncePerRequestFilter {
                                     FilterChain filterChain)
             throws ServletException, IOException {
         String ip = extractClientIp(request);
-        boolean aiRequest = request.getServletPath().startsWith("/ai/");
-        String bucketKey = (aiRequest ? "ai:" : "auth:") + ip;
-        Bucket bucket = bucketCache.get(bucketKey, k -> newBucket(aiRequest));
+        String path = request.getServletPath();
+        RateLimitScope scope = resolveScope(path);
+        String bucketKey = scope.prefix + ip;
+        Bucket bucket = bucketCache.get(bucketKey, k -> newBucket(scope));
 
         if (bucket.tryConsume(1)) {
             filterChain.doFilter(request, response);
         } else {
-            log.warn("Rate limit exceeded for IP: {} on path: {}", ip, request.getServletPath());
+            log.warn("Rate limit exceeded for IP: {} on path: {}", ip, path);
             errorResponseWriter.write(response, HttpStatus.TOO_MANY_REQUESTS, "TOO_MANY_REQUESTS",
-                    aiRequest
-                            ? "Too many AI requests. Please try again in a minute."
-                            : "Too many attempts. Please try again in a minute.",
+                    scope.message,
                     request.getRequestURI());
         }
     }
 
-    private Bucket newBucket(boolean aiRequest) {
-        int requestLimit = aiRequest ? aiMaxRequests : maxRequests;
-        int window = aiRequest ? aiWindowMinutes : windowMinutes;
+    private boolean isPublicJobSearch(HttpServletRequest request, String path) {
+        return request.getMethod().equalsIgnoreCase("GET")
+                && path.startsWith("/jobs")
+                && !path.equals("/jobs/my");
+    }
+
+    private RateLimitScope resolveScope(String path) {
+        if (path.startsWith("/ai/")) {
+            return RateLimitScope.AI;
+        }
+        if (path.startsWith("/jobs")) {
+            return RateLimitScope.JOBS;
+        }
+        return RateLimitScope.AUTH;
+    }
+
+    private Bucket newBucket(RateLimitScope scope) {
+        int requestLimit = switch (scope) {
+            case AI -> aiMaxRequests;
+            case JOBS -> jobsMaxRequests;
+            case AUTH -> maxRequests;
+        };
+        int window = switch (scope) {
+            case AI -> aiWindowMinutes;
+            case JOBS -> jobsWindowMinutes;
+            case AUTH -> windowMinutes;
+        };
         Bandwidth limit = Bandwidth.classic(requestLimit,
                 Refill.intervally(requestLimit, Duration.ofMinutes(window)));
         return Bucket.builder().addLimit(limit).build();
+    }
+
+    private enum RateLimitScope {
+        AUTH("auth:", "Too many attempts. Please try again in a minute."),
+        AI("ai:", "Too many AI requests. Please try again in a minute."),
+        JOBS("jobs:", "Too many job search requests. Please try again in a minute.");
+
+        private final String prefix;
+        private final String message;
+
+        RateLimitScope(String prefix, String message) {
+            this.prefix = prefix;
+            this.message = message;
+        }
     }
 
     private String extractClientIp(HttpServletRequest request) {
