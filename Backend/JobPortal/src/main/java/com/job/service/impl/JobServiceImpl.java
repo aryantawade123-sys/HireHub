@@ -3,9 +3,11 @@ package com.job.service.impl;
 import com.job.dto.request.JobRequestDTO;
 import com.job.dto.response.CompensationBenchmarkDTO;
 import com.job.dto.response.JobResponseDTO;
+import com.job.dto.response.JobSkillMatchDTO;
 import com.job.dto.response.PageResponseDTO;
 import com.job.entity.Employer;
 import com.job.entity.Job;
+import com.job.entity.JobSeeker;
 import com.job.enums.CompensationPeriod;
 import com.job.enums.JobType;
 import com.job.enums.WorkMode;
@@ -44,6 +46,7 @@ public class JobServiceImpl implements IJobService {
             "Based on active job postings that disclose compensation; average is the mean of each posting's range midpoint.";
 
     private final JobRepository jobRepository;
+    private final SkillMatcherService skillMatcherService;
 
     @Override
     @Transactional
@@ -133,6 +136,14 @@ public class JobServiceImpl implements IJobService {
         Job job = jobRepository.findByIdWithEmployer(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Job not found"));
         return mapToDTO(job);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public JobSkillMatchDTO getJobSkillMatch(Long jobId, JobSeeker jobSeeker) {
+        Job job = jobRepository.findById(jobId)
+                .orElseThrow(() -> new ResourceNotFoundException("Job not found"));
+        return skillMatcherService.match(job, jobSeeker);
     }
 
     @Override

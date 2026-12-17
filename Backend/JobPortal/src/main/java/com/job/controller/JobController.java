@@ -3,9 +3,11 @@ package com.job.controller;
 import com.job.dto.request.JobRequestDTO;
 import com.job.dto.response.CompensationBenchmarkDTO;
 import com.job.dto.response.JobResponseDTO;
+import com.job.dto.response.JobSkillMatchDTO;
 import com.job.dto.response.PageResponseDTO;
 import com.job.entity.Employer;
 import com.job.entity.Job;
+import com.job.entity.JobSeeker;
 import com.job.entity.User;
 import com.job.enums.CompensationPeriod;
 import com.job.service.interfaces.IJobService;
@@ -132,5 +134,14 @@ public class JobController {
             @RequestParam @Pattern(regexp = "[A-Za-z]{3}") String currency,
             @RequestParam CompensationPeriod period) {
         return ResponseEntity.ok(jobService.getCompensationBenchmark(title, location, currency, period));
+    }
+
+    @PreAuthorize("hasRole('JOB_SEEKER')")
+    @GetMapping("/{jobId}/match")
+    public ResponseEntity<JobSkillMatchDTO> getJobSkillMatch(
+            @PathVariable Long jobId,
+            @RequestAttribute("user") User user) {
+        JobSeeker jobSeeker = (JobSeeker) user;
+        return ResponseEntity.ok(jobService.getJobSkillMatch(jobId, jobSeeker));
     }
 }

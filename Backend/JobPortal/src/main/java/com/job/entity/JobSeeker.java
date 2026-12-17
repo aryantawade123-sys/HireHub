@@ -21,6 +21,10 @@ public class JobSeeker extends User {
     @Column(name = "resume_url")
     private String resumeUrl;
     private String resumeOriginalName;
+
+    @Column(columnDefinition = "TEXT")
+    private String extractedResumeText;
+
     @Column(nullable = false)
     private LocalDate dob;
 

@@ -35,7 +35,7 @@ class ApplicationServiceImplTest {
     private final JobRepository jobRepository = mock(JobRepository.class);
     private final EmailService emailService = mock(EmailService.class);
     private final ApplicationServiceImpl service =
-            new ApplicationServiceImpl(applicationRepository, jobRepository, List.of(), emailService);
+            new ApplicationServiceImpl(applicationRepository, jobRepository, List.of(), emailService, new SkillMatcherService());
 
     private JobSeeker jobSeeker;
     private Job job;

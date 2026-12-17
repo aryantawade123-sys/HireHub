@@ -5,6 +5,7 @@ import com.job.dto.request.ApplicationRequestDTO;
 import com.job.dto.response.ApplicationResponseDTO;
 import com.job.dto.response.ApplicationViewForEmployerDTO;
 import com.job.dto.response.EmployerFunnelAnalyticsDTO;
+import com.job.dto.response.JobSkillMatchDTO;
 import com.job.dto.response.PageResponseDTO;
 import com.job.dto.response.ScreeningAnswerDTO;
 import com.job.entity.Application;
@@ -28,6 +29,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.EnumMap;
 import java.util.Map;
@@ -41,6 +43,7 @@ public class ApplicationServiceImpl implements IApplicationService {
     private final JobRepository jobRepository;
     private final List<ApplicationObserver> observers;
     private final EmailService emailService;
+    private final SkillMatcherService skillMatcherService;
 
     @Override
     @Transactional
@@ -111,6 +114,7 @@ public class ApplicationServiceImpl implements IApplicationService {
 
         return applications.stream()
                 .map(this::mapToEmployerDTO)
+                .sorted(Comparator.comparingInt(ApplicationViewForEmployerDTO::getMatchPercentage).reversed())
                 .toList();
     }
 
@@ -166,6 +170,7 @@ public class ApplicationServiceImpl implements IApplicationService {
 
         return applications.stream()
                 .map(this::mapToEmployerDTO)
+                .sorted(Comparator.comparingInt(ApplicationViewForEmployerDTO::getMatchPercentage).reversed())
                 .toList();
     }
 
@@ -327,6 +332,15 @@ public class ApplicationServiceImpl implements IApplicationService {
                 : app.getScreeningAnswers().stream()
                         .map(answer -> new ScreeningAnswerDTO(answer.getQuestion(), answer.getAnswer()))
                         .toList());
+
+        if (skillMatcherService != null) {
+            JobSkillMatchDTO match = skillMatcherService.match(job, applicant);
+            dto.setMatchPercentage(match.getMatchPercentage());
+            dto.setMatchedSkills(match.getMatchedSkills());
+        } else {
+            dto.setMatchPercentage(0);
+            dto.setMatchedSkills(List.of());
+        }
 
         return dto;
     }

@@ -26,6 +26,7 @@ public class ProfileServiceImpl implements IProfileService {
 
     private final UserRepository userRepository;
     private final FileStorageService fileStorageService;
+    private final ResumeParserService resumeParserService;
 
     @Override
     @Transactional
@@ -44,9 +45,14 @@ public class ProfileServiceImpl implements IProfileService {
             throw new BadRequestException("Only PDF and Word documents are allowed");
         }
         validateResumeBytes(file, contentType);
+        String extractedText = "application/pdf".equalsIgnoreCase(contentType)
+                ? resumeParserService.extractText(file)
+                : "";
         log.info("Uploading resume for user: {}, file: {}", jobSeeker.getUsername(), file.getOriginalFilename());
         String url = fileStorageService.uploadResume(file);
         jobSeeker.setResumeUrl(url);
+        jobSeeker.setResumeOriginalName(file.getOriginalFilename());
+        jobSeeker.setExtractedResumeText(extractedText);
         userRepository.save(jobSeeker);
         return url;
     }

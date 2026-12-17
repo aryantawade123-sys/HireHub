@@ -23,4 +23,6 @@ public class ApplicationViewForEmployerDTO {
     private LocalDateTime appliedAt;
     private String jobTitle;
     private List<ScreeningAnswerDTO> screeningAnswers;
+    private int matchPercentage;
+    private List<String> matchedSkills;
 }
