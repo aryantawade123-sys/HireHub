@@ -1,5 +1,7 @@
 # 💼 Full Stack Job Portal App
 
+![CI](https://github.com/aryantawade123-sys/HireHub/actions/workflows/ci.yml/badge.svg)
+
 A complete **full-stack job portal web application** built with **Java Spring Boot (Backend)** and **React + Vite (Frontend)**.  
 It supports **secure authentication**, job browsing, filtering, saving, applying, and **role-based access** for job seekers and employers.  
 
@@ -139,7 +141,7 @@ please navigate to the [Backend README](./Backend/JobPortal/README.md).
 ## 🌟 Why This Project Stands Out
 
 - **60+ unique UI screens** designed and implemented manually.
-- **46 REST API endpoints** across 7 controllers, **12 PostgreSQL database tables** (7 JPA entities, 4 element collections, and 1 many-to-many join table), and **49 automated backend tests** across 18 test classes.
+- **47 REST API endpoints** across 7 controllers, **13 PostgreSQL database tables** (8 JPA entities, 4 element collections, and 1 many-to-many join table), and **66 automated backend tests**.
 - **Fully functional backend** with clean service-layer architecture and DTO separation (request/response).
 - **Real database integration** (PostgreSQL) with optimized queries and entity relationships.
 - **Cloud file storage** via Cloudinary for profile pictures and resume uploads.
@@ -151,6 +153,19 @@ please navigate to the [Backend README](./Backend/JobPortal/README.md).
 - **CORS security** restricted to specific allowed origins only.
 - **Responsive design** that adapts to all screen sizes including mobile.
 - **Deployed with a custom domain** — fully accessible at [jobportal.dev](https://www.jobportal.dev/).
+
+---
+
+## ⚡ Performance Benchmarks
+
+Measured locally against `GET /jobs?page=0&size=10` with 150 seeded job postings (`spring.profiles.active=test`, H2 in-memory DB, `spring.cache.type=simple`, 1 cold request followed by 50 cached requests):
+
+| Scenario | Metric | Measured Latency |
+| :--- | :--- | :---: |
+| **Cold DB Query** (1st uncached request) | Single request | **70.11 ms** |
+| **Warm Cache** (50 subsequent requests) | Average | **7.34 ms** |
+| **Warm Cache** (50 subsequent requests) | `p50` (Median) | **6.11 ms** |
+| **Warm Cache** (50 subsequent requests) | `p95` | **11.25 ms** |
 
 ---
 

@@ -142,18 +142,31 @@ export default function JobApplicantsPage() {
                 </div>
               </div>
 
-              {/* Right: status badge */}
-              <span
-                className={`self-start sm:self-center flex-shrink-0 whitespace-nowrap text-xs px-3 py-1 rounded-full font-semibold border shadow-sm ${
-                  app.status === "PENDING"
-                    ? "bg-yellow-100 text-yellow-800 border-yellow-300"
-                    : app.status === "ACCEPTED"
-                    ? "bg-green-100 text-green-800 border-green-300"
-                    : "bg-red-100 text-red-700 border-red-300"
-                }`}
-              >
-                {app.status}
-              </span>
+              {/* Right: fit score & status badge */}
+              <div className="flex items-center gap-2 self-start sm:self-center flex-shrink-0">
+                <span
+                  className={`whitespace-nowrap text-xs px-3 py-1 rounded-full font-semibold border shadow-sm ${
+                    (app.matchPercentage ?? 0) >= 75
+                      ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                      : (app.matchPercentage ?? 0) >= 40
+                      ? "bg-amber-50 text-amber-700 border-amber-200"
+                      : "bg-gray-100 text-gray-600 border-gray-200"
+                  }`}
+                >
+                  {app.matchPercentage ?? 0}% Match
+                </span>
+                <span
+                  className={`whitespace-nowrap text-xs px-3 py-1 rounded-full font-semibold border shadow-sm ${
+                    app.status === "PENDING"
+                      ? "bg-yellow-100 text-yellow-800 border-yellow-300"
+                      : app.status === "ACCEPTED"
+                      ? "bg-green-100 text-green-800 border-green-300"
+                      : "bg-red-100 text-red-700 border-red-300"
+                  }`}
+                >
+                  {app.status}
+                </span>
+              </div>
               {app.status === "REJECTED" && (
                 <button
                   type="button"

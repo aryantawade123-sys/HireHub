@@ -42,6 +42,7 @@ export default function JobDetails({
   const [activeTab, setActiveTab] = useState("overview");
   const [isJobActive, setIsJobActive] = useState(job?.active !== false);
   const [togglingStatus, setTogglingStatus] = useState(false);
+  const [skillMatch, setSkillMatch] = useState(null);
 
   const isSaved =
     propIsSaved !== undefined ? propIsSaved : internalSaved;
@@ -70,7 +71,10 @@ export default function JobDetails({
     const fetchJobStatus = async () => {
       const token = localStorage.getItem("token");
 
-      if (!token || !job?.id) return;
+      if (!token || !job?.id) {
+        setSkillMatch(null);
+        return;
+      }
 
       try {
         if (propIsSaved === undefined) {
@@ -92,13 +96,24 @@ export default function JobDetails({
           );
 
         setHasApplied(Boolean(applied));
+
+        if (!isEmployer) {
+          try {
+            const { data: matchData } = await apiClient.get(`/jobs/${job.id}/match`);
+            setSkillMatch(matchData);
+          } catch {
+            setSkillMatch(null);
+          }
+        } else {
+          setSkillMatch(null);
+        }
       } catch (err) {
         console.error("Error fetching job status:", err);
       }
     };
 
     fetchJobStatus();
-  }, [job?.id, propIsSaved]);
+  }, [job?.id, propIsSaved, isEmployer]);
 
   const formatDate = (dateStr) => {
     if (!dateStr) return "Recently";
@@ -616,6 +631,66 @@ export default function JobDetails({
                 <FaGraduationCap className="text-emerald-600 text-base" />
                 Required Skills & Qualifications
               </h2>
+
+              {skillMatch && (
+                <div className="mb-4 p-4 rounded-xl border border-gray-200 bg-gray-50/80">
+                  {!skillMatch.hasResume ? (
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-gray-600">
+                      <span>Upload a PDF resume to see your Fit Score.</span>
+                      <button
+                        type="button"
+                        onClick={() => navigate("/profile")}
+                        className="self-start sm:self-auto px-3 py-1.5 rounded-lg bg-zinc-900 text-white font-semibold hover:bg-zinc-800 transition cursor-pointer"
+                      >
+                        Upload Resume
+                      </button>
+                    </div>
+                  ) : (
+                    <div>
+                      <div className="flex items-center justify-between gap-2 mb-2.5">
+                        <span className="text-xs font-bold uppercase tracking-wider text-gray-600">
+                          Resume Fit Score
+                        </span>
+                        <span
+                          className={`px-2.5 py-1 rounded-full text-xs font-bold border ${
+                            skillMatch.matchPercentage >= 75
+                              ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                              : skillMatch.matchPercentage >= 40
+                              ? "bg-amber-50 text-amber-700 border-amber-200"
+                              : "bg-red-50 text-red-700 border-red-200"
+                          }`}
+                        >
+                          {skillMatch.matchPercentage}% Match
+                        </span>
+                      </div>
+                      {Array.isArray(skillMatch.matchedSkills) && skillMatch.matchedSkills.length > 0 && (
+                        <div className="flex flex-wrap gap-1.5 mb-2">
+                          {skillMatch.matchedSkills.map((skill) => (
+                            <span
+                              key={`matched-${skill}`}
+                              className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 text-xs font-semibold border border-emerald-200"
+                            >
+                              ✓ {skill}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                      {Array.isArray(skillMatch.missingSkills) && skillMatch.missingSkills.length > 0 && (
+                        <div className="flex flex-wrap gap-1.5">
+                          {skillMatch.missingSkills.map((skill) => (
+                            <span
+                              key={`missing-${skill}`}
+                              className="px-2.5 py-1 rounded-lg bg-white text-gray-500 text-xs font-medium border border-gray-200"
+                            >
+                              {skill}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
 
               {Array.isArray(job.requiredSkills) &&
               job.requiredSkills.length > 0 ? (
