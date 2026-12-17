@@ -1,14 +1,52 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FaBars, FaTimes, FaChevronDown, FaBriefcase } from 'react-icons/fa';
 
 export default function NavbarGuest({ onOpenJobSeeker, onOpenEmployer }) {
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [loginOpen, setLoginOpen] = useState(false);
-  const [signupOpen, setSignupOpen] = useState(false);
+  const [openDropdown, setOpenDropdown] = useState(null);
+  const closeTimeoutRef = useRef(null);
+  const navAuthRef = useRef(null);
 
   const closeMenu = () => setMenuOpen(false);
+
+  const clearCloseTimeout = () => {
+    if (closeTimeoutRef.current) {
+      clearTimeout(closeTimeoutRef.current);
+      closeTimeoutRef.current = null;
+    }
+  };
+
+  const handleDropdownEnter = (name) => {
+    clearCloseTimeout();
+    setOpenDropdown(name);
+  };
+
+  const handleDropdownLeave = () => {
+    clearCloseTimeout();
+    closeTimeoutRef.current = setTimeout(() => {
+      setOpenDropdown(null);
+    }, 150);
+  };
+
+  const handleDropdownToggle = (name) => {
+    clearCloseTimeout();
+    setOpenDropdown((prev) => (prev === name ? null : name));
+  };
+
+  useEffect(() => {
+    const handleOutsideClick = (event) => {
+      if (navAuthRef.current && !navAuthRef.current.contains(event.target)) {
+        setOpenDropdown(null);
+      }
+    };
+    document.addEventListener('mousedown', handleOutsideClick);
+    return () => {
+      clearCloseTimeout();
+      document.removeEventListener('mousedown', handleOutsideClick);
+    };
+  }, []);
 
   return (
     <nav aria-label="Main navigation" className="w-full bg-white border-b border-gray-200 sticky top-0 z-50 shadow-sm">
@@ -44,70 +82,72 @@ export default function NavbarGuest({ onOpenJobSeeker, onOpenEmployer }) {
         </div>
 
         {/* ── RIGHT: Auth Buttons (Desktop) ── */}
-        <div className="hidden md:flex items-center gap-3">
-          {/* Login Dropdown */}
-          <div className="relative">
-            <button
-              type="button"
-              onClick={() => { setLoginOpen(v => !v); setSignupOpen(false); }}
-              className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 hover:border-gray-400 text-sm font-medium text-gray-700 transition flex items-center gap-1.5 cursor-pointer"
-            >
-              Sign In
-              <FaChevronDown className="text-[9px] text-gray-400" />
-            </button>
-            {loginOpen && (
-              <div className="absolute right-0 top-full mt-2 bg-white border border-gray-200 shadow-xl rounded-xl overflow-hidden min-w-[200px] z-50">
-                <div className="p-2">
-                  <button
-                    type="button"
-                    onClick={() => { onOpenJobSeeker(); setLoginOpen(false); }}
-                    className="w-full px-3 py-2.5 hover:bg-blue-50 hover:text-blue-600 text-left text-sm font-medium text-gray-700 rounded-lg transition cursor-pointer"
-                  >
-                    👤 As Job Seeker
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => { onOpenEmployer(); setLoginOpen(false); }}
-                    className="w-full px-3 py-2.5 hover:bg-blue-50 hover:text-blue-600 text-left text-sm font-medium text-gray-700 rounded-lg transition cursor-pointer"
-                  >
-                    🏢 As Employer
-                  </button>
-                </div>
+        <div ref={navAuthRef} className="hidden md:flex items-center gap-3">
+          {[
+            {
+              id: 'login',
+              label: 'Sign In',
+              buttonClass:
+                'px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 hover:border-gray-400 text-sm font-medium text-gray-700 transition flex items-center gap-1.5 cursor-pointer',
+              chevronClass: 'text-[9px] text-gray-400',
+            },
+            {
+              id: 'signup',
+              label: 'Get Started',
+              buttonClass:
+                'px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm font-semibold transition flex items-center gap-1.5 cursor-pointer shadow-sm',
+              chevronClass: 'text-[9px] text-blue-200',
+            },
+          ].map((item) => {
+            const isOpen = openDropdown === item.id;
+            return (
+              <div
+                key={item.id}
+                className="relative"
+                onMouseEnter={() => handleDropdownEnter(item.id)}
+                onMouseLeave={handleDropdownLeave}
+              >
+                <button
+                  type="button"
+                  aria-expanded={isOpen}
+                  aria-haspopup="menu"
+                  onClick={() => handleDropdownToggle(item.id)}
+                  className={item.buttonClass}
+                >
+                  {item.label}
+                  <FaChevronDown className={item.chevronClass} />
+                </button>
+                {isOpen && (
+                  <div className="absolute right-0 top-full pt-2 min-w-[200px] z-50">
+                    <div className="bg-white border border-gray-200 shadow-xl rounded-xl overflow-hidden">
+                      <div className="p-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onOpenJobSeeker();
+                            setOpenDropdown(null);
+                          }}
+                          className="w-full px-3 py-2.5 hover:bg-blue-50 hover:text-blue-600 text-left text-sm font-medium text-gray-700 rounded-lg transition cursor-pointer"
+                        >
+                          👤 As Job Seeker
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onOpenEmployer();
+                            setOpenDropdown(null);
+                          }}
+                          className="w-full px-3 py-2.5 hover:bg-blue-50 hover:text-blue-600 text-left text-sm font-medium text-gray-700 rounded-lg transition cursor-pointer"
+                        >
+                          🏢 As Employer
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
-            )}
-          </div>
-
-          {/* Sign Up Dropdown */}
-          <div className="relative">
-            <button
-              type="button"
-              onClick={() => { setSignupOpen(v => !v); setLoginOpen(false); }}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm font-semibold transition flex items-center gap-1.5 cursor-pointer shadow-sm"
-            >
-              Get Started
-              <FaChevronDown className="text-[9px] text-blue-200" />
-            </button>
-            {signupOpen && (
-              <div className="absolute right-0 top-full mt-2 bg-white border border-gray-200 shadow-xl rounded-xl overflow-hidden min-w-[200px] z-50">
-                <div className="p-2">
-                  <button
-                    type="button"
-                    onClick={() => { onOpenJobSeeker(); setSignupOpen(false); }}
-                    className="w-full px-3 py-2.5 hover:bg-blue-50 hover:text-blue-600 text-left text-sm font-medium text-gray-700 rounded-lg transition cursor-pointer"
-                  >
-                    👤 As Job Seeker
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => { onOpenEmployer(); setSignupOpen(false); }}
-                    className="w-full px-3 py-2.5 hover:bg-blue-50 hover:text-blue-600 text-left text-sm font-medium text-gray-700 rounded-lg transition cursor-pointer"
-                  >
-                    🏢 As Employer
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
+            );
+          })}
         </div>
 
         {/* ── MOBILE: Buttons + Hamburger ── */}
