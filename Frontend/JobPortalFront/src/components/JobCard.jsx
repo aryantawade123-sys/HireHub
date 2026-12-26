@@ -10,32 +10,7 @@ import {
 } from 'react-icons/fa';
 import CompanyLogo from './CompanyLogo';
 
-// Glassdoor-style salary estimation fallback if employer hasn't specified exact salary
-const getSalaryEstimate = (job) => {
-  if (job.salary) {
-    return `${job.salary} (Employer Est.)`;
-  }
-  const title = (job.title || '').toLowerCase();
-  if (title.includes('senior') || title.includes('lead') || title.includes('principal')) {
-    return '$135K - $175K (Est.)';
-  }
-  if (title.includes('architect') || title.includes('manager') || title.includes('director')) {
-    return '$155K - $210K (Est.)';
-  }
-  if (title.includes('junior') || title.includes('intern') || title.includes('associate')) {
-    return '$65K - $90K (Est.)';
-  }
-  if (title.includes('frontend') || title.includes('react') || title.includes('ui')) {
-    return '$105K - $140K (Est.)';
-  }
-  if (title.includes('backend') || title.includes('java') || title.includes('cloud') || title.includes('devops')) {
-    return '$115K - $155K (Est.)';
-  }
-  if (title.includes('data') || title.includes('ai') || title.includes('machine learning')) {
-    return '$125K - $165K (Est.)';
-  }
-  return '$95K - $135K (Est.)';
-};
+import formatCompensation from '../formatCompensation';
 
 export default function JobCard({
   job,
@@ -45,7 +20,7 @@ export default function JobCard({
   onToggleSave,
 }) {
   const navigate = useNavigate();
-  const salaryText = getSalaryEstimate(job);
+  const salaryText = formatCompensation(job);
 
   const handleCompanyClick = (e) => {
     e.stopPropagation();

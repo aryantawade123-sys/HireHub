@@ -143,8 +143,7 @@ export default function ApplicationDetails({ jobId, screeningAnswers = [] }) {
       toast.success(
         <div>
           <p className="text-[#256029] font-semibold">
-            ✅ Application submitted! A confirmation email has been sent to
-            your inbox.
+            Application submitted!
           </p>
 
           {applicationId && (

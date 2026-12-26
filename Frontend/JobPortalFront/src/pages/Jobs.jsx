@@ -183,7 +183,7 @@ export default function Jobs() {
   // FETCH ALL JOBS SAFELY FOR SEARCH FILTERING
   // =========================================================
   const fetchAllJobsForSearch = async () => {
-    const firstResponse = await fetch(`${API_URL}/jobs?page=0&size=10`, {
+    const firstResponse = await fetch(`${API_URL}/jobs?page=0&size=100`, {
       headers: { ...(localStorage.getItem("token") ? {Authorization:"Bearer "+localStorage.getItem("token")} : {}),
         "Content-Type": "application/json",
       },
@@ -201,7 +201,7 @@ export default function Jobs() {
       const pageRequests = [];
       for (let page = 1; page < totalPagesFromApi; page++) {
         pageRequests.push(
-          fetch(`${API_URL}/jobs?page=${page}&size=10`, {
+          fetch(`${API_URL}/jobs?page=${page}&size=100`, {
             headers: { ...(localStorage.getItem("token") ? {Authorization:"Bearer "+localStorage.getItem("token")} : {}),
               "Content-Type": "application/json",
             },

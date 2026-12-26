@@ -14,23 +14,7 @@ import Footer from '../components/Footer';
 import CompanyLogo from '../components/CompanyLogo';
 import API_URL from '../api/config';
 
-const formatCompensation = (job) => {
-  if (job?.salary) return job.salary;
-  if (job?.compensationMinimum == null && job?.compensationMaximum == null) {
-    return 'Competitive Compensation';
-  }
-  const currency = job.compensationCurrency || 'USD';
-  const formatNum = (val) => {
-    const num = Number(val);
-    if (Number.isNaN(num)) return val;
-    return num >= 1000 ? `${Math.round(num / 1000)}k` : `${num}`;
-  };
-  const min = job.compensationMinimum != null ? formatNum(job.compensationMinimum) : null;
-  const max = job.compensationMaximum != null ? formatNum(job.compensationMaximum) : null;
-  const range = min && max ? `${currency} ${min} – ${max}` : `${currency} ${min || max}`;
-  const period = job.compensationPeriod ? ` / ${String(job.compensationPeriod).toLowerCase()}` : '';
-  return `${range}${period}`;
-};
+import formatCompensation from '../formatCompensation';
 
 export default function Home() {
   const navigate = useNavigate();
