@@ -10,6 +10,8 @@ to an employer posting jobs, managing applicants, and making hiring decisions.
 
 ## Quick links
 
+- [Open HireHub](https://hirehub-aryan.onrender.com/) · [Browse jobs](https://hirehub-aryan.onrender.com/jobs)
+
 - [HireHub on GitHub](https://github.com/aryantawade123-sys/HireHub)
 - [Run HireHub locally](IMPLEMENTATION.md#run-locally)
 - [Original JobPort live demo](https://www.jobportal.dev/)
@@ -103,7 +105,10 @@ A public deployment requires a Spring Boot server and PostgreSQL. Set `VITE_API_
    ./mvnw spring-boot:run
    ```
 
-### 🔑 Demo Credentials (Seeded on First Run)
+### Local development credentials only
+
+The Render deployment disables these accounts. Register your own test account and use a fictional PDF resume. Uploaded files can disappear on restart.
+
 `DataSeeder` populates 150 sample jobs across 15 demo employer accounts and a demo job seeker account when the database is empty (also available via **1-click Recruiter Quick Demo** buttons in the Sign In modals):
 - **Demo Job Seeker:** `demo_seeker` (`seeker@hirehub.demo`) / `Demo@12345`
 - **Demo Employer:** `demo_employer_1`..`demo_employer_15` (`employer1@hirehub.demo`) / `Demo@12345`
@@ -167,6 +172,27 @@ Measured locally against `GET /jobs?page=0&size=10` with 150 seeded job postings
 | **Warm Cache** (50 subsequent requests) | `p95` | **11.25 ms** |
 
 ---
+
+## HireHub walkthrough
+
+The practice catalog contains 100 sample listings from 10 fictional companies in India. The 20 internships show monthly stipends. The 80 full-time roles show annual salaries. Real employer posts can appear alongside these examples.
+
+### Home
+![HireHub home](./ScreenShots/HireHubHome.png)
+
+### Choose your account type
+![HireHub role picker](./ScreenShots/HireHubRoles.png)
+
+### Browse salaries and skills
+![HireHub job board](./ScreenShots/HireHubJobs.png)
+
+### Filter by work mode
+![Hybrid job results](./ScreenShots/HireHubHybrid.png)
+
+To practice, sign in as a job seeker, open a sample job and choose **Easy Apply**. Answer the screening question and upload a fictional PDF. Select **Submit Application**, then **Show Application Details** to check the status. Sample employers do not review submissions.
+
+<details>
+<summary>Archived JobPort screenshots (previous design)</summary>
 
 ## 🖼️ Screenshots (General Overview)
 
@@ -289,6 +315,8 @@ Detailed applicant view with resume link and application info.
 Applicant status updated to "Accepted" with automatic notification.
 
 ---
+
+</details>
 
 ## 📄 Full Walkthrough
 To see **all 60+ screenshots** with detailed explanations for every step of both Job Seeker and Employer workflows:  

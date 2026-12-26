@@ -5,7 +5,7 @@ import apiClient from "../api/client";
 const initialSearch = {
   title: "",
   location: "",
-  currency: "USD",
+  currency: "INR",
   period: "ANNUAL",
 };
 

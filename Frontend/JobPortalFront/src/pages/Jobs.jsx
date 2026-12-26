@@ -107,8 +107,16 @@ export default function Jobs() {
   // INITIAL LOAD
   // =========================================================
   useEffect(() => {
-    fetchAllJobs(0, 10, initialJobId);
-  }, [initialJobId]);
+    const title = searchParams.get("title") || "";
+    const location = searchParams.get("location") || "";
+    if (title || location) {
+      handleSearch({ title, location });
+    } else {
+      fetchAllJobs(0, 10, initialJobId);
+    }
+    // Only a changed URL should re-run the initial search.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialJobId, searchParams]);
 
   // =========================================================
   // FETCH NORMAL PAGINATED JOBS
@@ -323,6 +331,7 @@ export default function Jobs() {
         filteredJobs = filteredJobs.filter((job) => {
           const searchableText = `
             ${normalizeText(job.title)}
+            ${normalizeText(job.workMode)} ${normalizeText(job.type)}
             ${normalizeText(job.companyName)}
             ${normalizeText(job.description)}
             ${getJobSkillsText(job)}
@@ -334,7 +343,7 @@ export default function Jobs() {
       if (cleanLocation) {
         filteredJobs = filteredJobs.filter((job) => {
           const jobLocation = normalizeText(job.location);
-          return jobLocation.includes(cleanLocation);
+          return jobLocation.includes(cleanLocation) || normalizeText(job.workMode) === cleanLocation;
         });
       }
 
@@ -419,7 +428,7 @@ export default function Jobs() {
                 Find Your Next Career Move
               </h1>
               <p className="text-gray-500 text-sm sm:text-base mt-1.5">
-                Explore thousands of verified tech, engineering, and product opportunities on HireHub.
+                Listings marked (Sample) are for practice. Use a sample resume when applying.
               </p>
             </div>
 
@@ -431,7 +440,9 @@ export default function Jobs() {
           </div>
 
           {/* Search Bar */}
-          <JobSearchBar onSearch={handleSearch} />
+          <JobSearchBar key={searchParams.toString()} onSearch={handleSearch}
+            initialTitle={searchParams.get("title") || ""}
+            initialLocation={searchParams.get("location") || ""} />
 
           <CompensationBenchmark />
 

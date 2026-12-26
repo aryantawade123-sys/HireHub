@@ -65,9 +65,9 @@ const selectStyles = {
   }),
 };
 
-export default function JobSearchBar({ onSearch }) {
-  const [title, setTitle] = useState('');
-  const [location, setLocation] = useState('');
+export default function JobSearchBar({ onSearch, initialTitle = '', initialLocation = '' }) {
+  const [title, setTitle] = useState(initialTitle);
+  const [location, setLocation] = useState(initialLocation);
   const [type, setType] = useState(jobTypeOptions[0]);
   const [workMode, setWorkMode] = useState(workModeOptions[0]);
   const [skills, setSkills] = useState('');

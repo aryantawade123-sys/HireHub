@@ -1,3 +1,24 @@
+## HireHub walkthrough
+
+The practice catalog contains 100 sample listings from 10 fictional companies in India. The 20 internships show monthly stipends. The 80 full-time roles show annual salaries. Real employer posts can appear alongside these examples.
+
+### Home
+![HireHub home](./ScreenShots/HireHubHome.png)
+
+### Choose your account type
+![HireHub role picker](./ScreenShots/HireHubRoles.png)
+
+### Browse salaries and skills
+![HireHub job board](./ScreenShots/HireHubJobs.png)
+
+### Filter by work mode
+![Hybrid job results](./ScreenShots/HireHubHybrid.png)
+
+To practice, sign in as a job seeker, open a sample job and choose **Easy Apply**. Answer the screening question and upload a fictional PDF. Select **Submit Application**, then **Show Application Details** to check the status. Sample employers do not review submissions.
+
+<details>
+<summary>Original JobPort walkthrough (archived)</summary>
+
 # 💼 Full Stack Job Portal App – Full Walkthrough
 
 This document contains a **complete screenshot walkthrough** of the Job Portal application, including every page and feature for both Job Seekers and Employers.
@@ -358,3 +379,5 @@ Example: Sarah’s application with resume link.
 
 ---
 
+
+</details>

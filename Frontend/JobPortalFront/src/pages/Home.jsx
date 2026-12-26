@@ -91,7 +91,7 @@ export default function Home() {
           <div className="flex flex-wrap items-center justify-center gap-2.5 mb-7">
             <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-gray-200 shadow-xs text-xs font-semibold text-gray-700">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              Live Job Feed • Updated Daily
+              Browse by skill or city
             </span>
             <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-gray-200 shadow-xs text-xs font-semibold text-gray-700">
               <FaCheckCircle className="text-gray-900 text-[11px]" />
@@ -99,7 +99,7 @@ export default function Home() {
             </span>
             <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-zinc-900 text-white shadow-xs text-xs font-semibold">
               <FaBolt className="text-amber-300 text-[11px]" />
-              1-Click Recruiter Demo Available
+              Practice interviews
             </span>
           </div>
 
@@ -166,7 +166,7 @@ export default function Home() {
             {/* Popular Searches */}
             <div className="flex items-center justify-center flex-wrap gap-2 mt-4 text-xs">
               <span className="text-gray-500 font-medium mr-1">Trending:</span>
-              {['Remote', 'Java Developer', 'Spring Boot', 'React', 'Full Stack', 'DevOps'].map((tag) => (
+              {['Remote', 'Java Backend Developer', 'Spring Boot', 'React', 'Full Stack', 'DevOps'].map((tag) => (
                 <button
                   key={tag}
                   type="button"
