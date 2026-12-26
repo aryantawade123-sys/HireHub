@@ -26,6 +26,8 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 public class Application {
+    @Column(columnDefinition="boolean default false") private boolean resumeViewed;
+    private LocalDateTime resumeViewedAt;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

@@ -9,6 +9,8 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 public class ApplicationResponseDTO {
+    @com.fasterxml.jackson.annotation.JsonProperty("isResumeViewed") private boolean resumeViewed;
+    private LocalDateTime resumeViewedAt;
     private Long applicationId;
     private Long jobId;
     private String username;

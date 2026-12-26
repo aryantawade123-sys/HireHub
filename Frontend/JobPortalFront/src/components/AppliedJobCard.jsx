@@ -53,6 +53,7 @@ export default function AppliedJobCard({ application, onWithdraw, onRefresh }) {
           <p className="text-sm text-gray-600 truncate">{application.location}</p>
           <p className="text-xs text-gray-500">
             Applied on {formatDate(application.appliedAt)}
+            {application.resumeViewedAt && <span className="block mt-2 text-emerald-700 font-semibold">Resume Viewed by Recruiter · {new Date(application.resumeViewedAt).toLocaleString()}</span>}
           </p>
         </div>
       </div>

@@ -4,10 +4,7 @@ import { FaClock, FaEnvelope } from "react-icons/fa";
 import { toast } from "react-toastify";
 import apiClient from "../api/client";
 
-const openResume = (url) => {
-  if (!url) return;
-  window.open(`https://docs.google.com/viewer?url=${encodeURIComponent(url)}`, '_blank');
-};
+import openResume from '../hub/openResume'
 
 
 export default function JobApplicantsPage() {

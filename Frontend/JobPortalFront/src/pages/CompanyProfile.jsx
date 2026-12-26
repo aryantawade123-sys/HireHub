@@ -1,3 +1,4 @@
+import Community from '../hub/Community'
 import { useEffect, useMemo, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import {
@@ -168,6 +169,7 @@ export default function CompanyProfile() {
 
       {/* MAIN */}
       <main className="max-w-6xl mx-auto px-4 md:px-6 py-8">
+        <Community key={decodedCompanyName} companyName={decodedCompanyName}/>
 
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-6">
 

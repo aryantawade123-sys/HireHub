@@ -14,6 +14,8 @@ import java.util.List;
 @Getter
 @Setter
 public class JobResponseDTO implements Serializable {
+    private Integer matchPercentage;
+    private List<String> matchedSkills, missingSkills;
     private Long id;
     private String title;
     private String description;

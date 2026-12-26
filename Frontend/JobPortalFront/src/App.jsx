@@ -1,3 +1,6 @@
+import Coach from "./hub/Coach"
+import Messages from "./hub/Messages"
+import "./hub/Hub.css"
 // src/App.jsx
 
 import {
@@ -85,7 +88,7 @@ function JobDetailsRoute() {
         const response = await fetch(
           `${API_URL}/jobs/${id}`,
           {
-            headers: {
+            headers: { ...(localStorage.getItem("token") ? {Authorization:"Bearer "+localStorage.getItem("token")} : {}),
               "Content-Type": "application/json",
             },
           }
@@ -182,11 +185,11 @@ function App() {
   return (
     <Router>
       <Navbar
-        onOpenJobSeeker={() =>
-          setShowJobSeekerModal(true)
+        onOpenJobSeeker={(tab) =>
+          setShowJobSeekerModal(tab==="signup"?"signup":"signin")
         }
-        onOpenEmployer={() =>
-          setShowEmployerModal(true)
+        onOpenEmployer={(tab) =>
+          setShowEmployerModal(tab==="signup"?"signup":"signin")
         }
       />
       <VoiceNavigation />
@@ -206,6 +209,8 @@ function App() {
       <ErrorBoundary>
         <div id="main-content" tabIndex="-1">
           <Routes>
+          <Route path="/coach" element={<RequireRole role="JOB_SEEKER"><Coach/></RequireRole>}/>
+          <Route path="/messages" element={<Messages/>}/>
 
           {/* ==================================================
               PUBLIC ROUTES
@@ -413,14 +418,14 @@ function App() {
       ================================================== */}
 
       <JobSeekerModal
-        isOpen={showJobSeekerModal}
+        key={"seeker-"+String(showJobSeekerModal)} initialTab={showJobSeekerModal==="signup"?"signup":"signin"} isOpen={!!showJobSeekerModal}
         onClose={() =>
           setShowJobSeekerModal(false)
         }
       />
 
       <EmployerModal
-        isOpen={showEmployerModal}
+        key={"employer-"+String(showEmployerModal)} initialTab={showEmployerModal==="signup"?"signup":"signin"} isOpen={!!showEmployerModal}
         onClose={() =>
           setShowEmployerModal(false)
         }

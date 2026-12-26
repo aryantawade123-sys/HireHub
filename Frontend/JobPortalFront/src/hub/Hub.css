@@ -1,0 +1,149 @@
+.hh {
+  color: #172741;
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.hh.frame {
+  max-width: 1120px;
+  margin: auto;
+  padding: 32px 18px;
+}
+.hh .panel,
+.hh.panel {
+  background: white;
+  border: 1px solid #dae3ee;
+  border-radius: 18px;
+  box-shadow: 0 5px 20px #24375b08;
+  padding: 22px;
+  min-width: 0;
+}
+.hh .split {
+  display: grid;
+  grid-template-columns: minmax(250px, 36%) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.hh h1 {
+  font-size: clamp(26px, 4vw, 36px);
+  font-weight: 750;
+  letter-spacing: -0.04em;
+}
+.hh h2 {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+.hh .eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.13em;
+  font-weight: 800;
+  color: #2456bb;
+  text-transform: uppercase;
+}
+.hh .row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.hh .stack {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.hh button,
+.hh .action {
+  cursor: pointer;
+  border-radius: 10px;
+  padding: 9px 14px;
+  background: #eef4ff;
+  color: #184aa5;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  justify-content: center;
+}
+.hh button.primary,
+.hh .primary {
+  background: #215ad7;
+  color: white;
+}
+.hh button:hover,
+.hh .action:hover {
+  filter: brightness(0.94);
+}
+.hh button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+.hh label {
+  font-size: 13px;
+  font-weight: 600;
+  display: block;
+}
+.hh textarea,
+.hh select,
+.hh input:not([type="checkbox"]) {
+  background: white;
+  min-width: 0;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #cbd6e5;
+  border-radius: 10px;
+  color: #182b48;
+  font-weight: 400;
+  font-size: 14px;
+  margin-top: 4px;
+}
+.hh .pill {
+  background: #e1f7ef;
+  color: #136652;
+  padding: 4px 10px;
+  border-radius: 14px;
+  font-weight: 600;
+  font-size: 12px;
+}
+.hh .bubble {
+  padding: 14px 16px;
+  border-radius: 14px 14px 14px 3px;
+  background: #f0f4fa;
+  max-width: 92%;
+  white-space: pre-wrap;
+}
+.hh .mine {
+  background: #2257c6;
+  color: white;
+  border-radius: 14px 14px 3px 14px;
+  margin-left: auto;
+}
+.hh .stream {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-height: 48vh;
+  overflow-y: auto;
+  min-height: 220px;
+}
+.hh small {
+  color: #536782;
+  font-size: 12px;
+}
+.hh dialog {
+  margin: auto;
+  max-width: min(92vw, 420px);
+  color: inherit;
+}
+.hh dialog::backdrop {
+  background: #10244170;
+}
+@media (max-width: 760px) {
+  .hh .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hh .panel,
+  .hh.panel {
+    padding: 15px;
+  }
+}

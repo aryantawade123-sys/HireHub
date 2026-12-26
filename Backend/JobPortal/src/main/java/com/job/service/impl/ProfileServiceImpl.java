@@ -53,6 +53,7 @@ public class ProfileServiceImpl implements IProfileService {
         jobSeeker.setResumeUrl(url);
         jobSeeker.setResumeOriginalName(file.getOriginalFilename());
         jobSeeker.setExtractedResumeText(extractedText);
+        jobSeeker.setSkills(com.job.hub.SkillMatchService.detect(extractedText));
         userRepository.save(jobSeeker);
         return url;
     }
@@ -94,11 +95,13 @@ public class ProfileServiceImpl implements IProfileService {
         if (user.getRole() == Role.JOB_SEEKER && user instanceof JobSeeker jobSeeker) {
             JobSeekerProfileDTO dto = new JobSeekerProfileDTO();
             dto.setId(user.getId());
+            dto.setVerifiedEmployee(user.isVerifiedEmployee());
             dto.setUsername(user.getUsername());
             dto.setEmail(user.getEmail());
             dto.setName(user.getName());
             dto.setRole(user.getRole().name());
             dto.setProfilePicture(user.getProfilePictureUrl());
+            dto.setSkills(com.job.hub.SkillMatchService.skills(jobSeeker));
             dto.setResume(jobSeeker.getResumeUrl());
             dto.setResumeOriginalName(jobSeeker.getResumeOriginalName());
             dto.setDob(jobSeeker.getDob());
@@ -108,6 +111,7 @@ public class ProfileServiceImpl implements IProfileService {
         if (user.getRole() == Role.EMPLOYER && user instanceof Employer employer) {
             EmployerProfileDTO dto = new EmployerProfileDTO();
             dto.setId(employer.getId());
+            dto.setVerifiedEmployee(user.isVerifiedEmployee());
             dto.setUsername(employer.getUsername());
             dto.setEmail(employer.getEmail());
             dto.setName(employer.getName());

@@ -30,7 +30,7 @@ export default function MyJobCard({ job, tab, onUnsave, onWithdraw, onRefresh })
         .then((res) => setIsApplied(res.data))
         .catch((err) => console.error("❌ Error checking if applied:", err));
     }
-  }, [job.id, tab]);
+  }, [job.id, tab, token]);
 
   const handleUnsave = async () => {
     try {

@@ -290,6 +290,8 @@ public class ApplicationServiceImpl implements IApplicationService {
 
         dto.setApplicationId(application.getId());
         dto.setUsername(application.getJobSeeker().getUsername());
+        dto.setResumeViewed(application.isResumeViewed());
+        dto.setResumeViewedAt(application.getResumeViewedAt());
         dto.setStatus(application.getStatus());
         dto.setAppliedAt(application.getAppliedAt());
 
@@ -319,7 +321,7 @@ public class ApplicationServiceImpl implements IApplicationService {
         dto.setApplicantDOB(applicant.getDob());
         dto.setApplicantEmail(applicant.getEmail());
         dto.setId(app.getId());
-        dto.setResumeUrl(app.getResumeUrl());
+        dto.setResumeUrl(app.getResumeUrl()==null ? null : "/api/employer/applications/"+app.getId()+"/resume");
         dto.setApplicantName(applicant.getName());
         dto.setApplicantProfilePicture(applicant.getProfilePictureUrl());
         dto.setStatus(app.getStatus());

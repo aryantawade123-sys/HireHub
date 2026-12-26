@@ -30,6 +30,7 @@ class ResumeParserServiceTest {
 
         assertTrue(extracted.contains("Senior Java Developer"));
         assertTrue(extracted.contains("PostgreSQL"));
+        assertEquals(java.util.Set.of("Java","Spring Boot","PostgreSQL"),com.job.hub.SkillMatchService.detect(extracted));
     }
 
     @Test

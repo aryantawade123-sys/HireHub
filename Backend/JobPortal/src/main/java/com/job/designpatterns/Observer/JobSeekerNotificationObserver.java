@@ -2,9 +2,7 @@ package com.job.designpatterns.Observer;
 
 import com.job.entity.Application;
 import com.job.entity.JobSeeker;
-import com.job.entity.Notification;
 import com.job.enums.ApplicationStatus;
-import com.job.repository.NotificationRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -17,7 +15,7 @@ public class JobSeekerNotificationObserver implements ApplicationObserver {
     private static final int MAX_TITLE_LENGTH = 100;
     private static final int MAX_COMPANY_LENGTH = 80;
 
-    private final NotificationRepository notificationRepository;
+    private final org.springframework.context.ApplicationEventPublisher events;
 
     @Override
     public void notify(JobSeeker jobSeeker, Application application) {
@@ -27,11 +25,7 @@ public class JobSeekerNotificationObserver implements ApplicationObserver {
                 application.getStatus()
         );
 
-        Notification notification = new Notification();
-        notification.setMessage(message);
-        notification.setRecipient(jobSeeker);
-        notification.setApplication(application);
-        notificationRepository.save(notification);
+        events.publishEvent(new com.job.hub.Alert(jobSeeker.getId(), message, application.getId()));
         log.info("Notification created for user: {} regarding application for job: '{}'",
                 jobSeeker.getUsername(), application.getJob().getTitle());
     }

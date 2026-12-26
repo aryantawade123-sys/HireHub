@@ -60,6 +60,7 @@ public class AuthRateLimitFilter extends OncePerRequestFilter {
                 || path.startsWith("/auth/signup")
                 || path.equals("/auth/refresh")
                 || (request.getMethod().equalsIgnoreCase("POST") && path.startsWith("/ai/"))
+                || ("POST".equals(request.getMethod()) && (path.startsWith("/api/company/verify-email") || path.startsWith("/api/reviews") || path.startsWith("/api/discussions")))
                 || isPublicJobSearch(request, path));
     }
 
@@ -71,12 +72,14 @@ public class AuthRateLimitFilter extends OncePerRequestFilter {
         String ip = extractClientIp(request);
         String path = request.getServletPath();
         RateLimitScope scope = resolveScope(path);
-        String bucketKey = scope.prefix + ip;
+        String bucketKey = scope.prefix + (path.startsWith("/api/") ? path + ":" : "") + ip;
         Bucket bucket = bucketCache.get(bucketKey, k -> newBucket(scope));
 
-        if (bucket.tryConsume(1)) {
+        var probe = bucket.tryConsumeAndReturnRemaining(1);
+        if (probe.isConsumed()) {
             filterChain.doFilter(request, response);
         } else {
+            response.setHeader("Retry-After", Long.toString(1 + probe.getNanosToWaitForRefill()/1_000_000_000L));
             log.warn("Rate limit exceeded for IP: {} on path: {}", ip, path);
             errorResponseWriter.write(response, HttpStatus.TOO_MANY_REQUESTS, "TOO_MANY_REQUESTS",
                     scope.message,

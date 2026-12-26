@@ -46,6 +46,12 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
 
         String authHeader = request.getHeader("Authorization");
+        if (authHeader == null && "/ws-chat".equals(request.getServletPath())) {
+            String protocols = request.getHeader("Sec-WebSocket-Protocol");
+            if (protocols != null) for (String entry : protocols.split(",")) {
+                if (entry.trim().startsWith("jwt.")) authHeader = "Bearer " + entry.trim().substring(4);
+            }
+        }
 
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
             log.debug("No token found in Authorization header for request: {}", request.getRequestURI());

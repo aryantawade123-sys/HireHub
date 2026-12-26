@@ -1,3 +1,5 @@
+import Community from '../hub/Community'
+import Rating from '../hub/Rating'
 import React, { useState, useEffect } from "react";
 import {
   FaMapMarkerAlt,
@@ -11,11 +13,10 @@ import {
   FaBolt,
   FaExternalLinkAlt,
   FaGraduationCap,
-  FaStar,
   FaBuilding,
   FaShareAlt,
-  FaThumbsUp,
-  FaSmile,
+
+
   FaTimesCircle,
 } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
@@ -26,7 +27,6 @@ import {
   infoToast,
 } from "../utils/toastUtils";
 import CompanyLogo from "./CompanyLogo";
-import { getCompanyRating } from "../pages/Home";
 
 export default function JobDetails({
   job,
@@ -47,7 +47,6 @@ export default function JobDetails({
   const isSaved =
     propIsSaved !== undefined ? propIsSaved : internalSaved;
 
-  const { rating, reviews } = getCompanyRating(job?.companyName);
 
   let currentUser = null;
 
@@ -350,18 +349,15 @@ export default function JobDetails({
                 </button>
 
                 {/* Rating Badge */}
-                <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                  ★ {rating}
-                </span>
+                <Rating key={job.companyName} company={job.companyName}/>
 
-                <span className="text-xs text-gray-400">
-                  ({reviews} reviews)
-                </span>
+
               </div>
 
               <h1 className="text-2xl md:text-3xl font-extrabold text-gray-900 tracking-tight leading-snug mt-1">
                 {job.title}
               </h1>
+              {job.matchPercentage!=null && <div className="hh row my-2"><span className="pill">{job.matchPercentage}% Match</span><button onClick={()=>navigate('/coach',{state:{title:job.title,description:[job.description,job.requiredSkills?.length?"Required skills: "+job.requiredSkills.join(", "):""].filter(Boolean).join("\n")}})}>Prepare with Career Coach →</button></div>}
 
               <div className="flex items-center gap-3 mt-1.5 text-xs text-gray-600 flex-wrap">
 
@@ -594,9 +590,7 @@ export default function JobDetails({
           >
             Company Insights
 
-            <span className="text-[11px] font-bold px-1.5 py-0.2 rounded bg-emerald-50 text-emerald-700">
-              ★ {rating}
-            </span>
+            <Rating key={job.companyName} company={job.companyName}/>
           </button>
 
         </div>
@@ -785,173 +779,7 @@ export default function JobDetails({
           </>
         ) : (
 
-          /* GLASSDOOR COMPANY INSIGHTS TAB */
-          <div className="space-y-6">
-
-            <div className="p-6 rounded-2xl bg-gradient-to-br from-emerald-50/50 to-teal-50/50 border border-emerald-100">
-
-              <div className="flex items-center justify-between mb-4">
-
-                <div>
-
-                  <h3 className="text-lg font-bold text-gray-900">
-                    {job.companyName} Workplace Rating
-                  </h3>
-
-                  <p className="text-xs text-gray-500">
-                    Based on {reviews} employee reviews on
-                    HireHub
-                  </p>
-
-                </div>
-
-                <div className="text-right">
-
-                  <div className="text-3xl font-extrabold text-emerald-700">
-                    {rating}{" "}
-                    <span className="text-lg">★</span>
-                  </div>
-
-                  <div className="text-xs text-gray-500">
-                    Out of 5.0
-                  </div>
-
-                </div>
-
-              </div>
-
-              {/* Sub-ratings breakdown */}
-              <div className="space-y-3 mt-4 pt-4 border-t border-emerald-200/60 text-xs font-semibold text-gray-700">
-
-                <div>
-
-                  <div className="flex justify-between mb-1">
-                    <span>Culture & Values</span>
-                    <span className="text-emerald-700 font-bold">
-                      4.6 ★
-                    </span>
-                  </div>
-
-                  <div className="w-full bg-emerald-100 rounded-full h-2">
-                    <div
-                      className="bg-emerald-600 h-2 rounded-full"
-                      style={{ width: "92%" }}
-                    />
-                  </div>
-
-                </div>
-
-                <div>
-
-                  <div className="flex justify-between mb-1">
-                    <span>
-                      Compensation & Benefits
-                    </span>
-
-                    <span className="text-emerald-700 font-bold">
-                      4.5 ★
-                    </span>
-                  </div>
-
-                  <div className="w-full bg-emerald-100 rounded-full h-2">
-                    <div
-                      className="bg-emerald-600 h-2 rounded-full"
-                      style={{ width: "90%" }}
-                    />
-                  </div>
-
-                </div>
-
-                <div>
-
-                  <div className="flex justify-between mb-1">
-                    <span>
-                      Work / Life Balance
-                    </span>
-
-                    <span className="text-emerald-700 font-bold">
-                      4.4 ★
-                    </span>
-                  </div>
-
-                  <div className="w-full bg-emerald-100 rounded-full h-2">
-                    <div
-                      className="bg-emerald-600 h-2 rounded-full"
-                      style={{ width: "88%" }}
-                    />
-                  </div>
-
-                </div>
-
-                <div>
-
-                  <div className="flex justify-between mb-1">
-                    <span>
-                      Career Opportunities
-                    </span>
-
-                    <span className="text-emerald-700 font-bold">
-                      4.3 ★
-                    </span>
-                  </div>
-
-                  <div className="w-full bg-emerald-100 rounded-full h-2">
-                    <div
-                      className="bg-emerald-600 h-2 rounded-full"
-                      style={{ width: "86%" }}
-                    />
-                  </div>
-
-                </div>
-
-              </div>
-
-              {/* Trust Indicators */}
-              <div className="grid grid-cols-2 gap-4 mt-6 pt-4 border-t border-emerald-200/60 text-center">
-
-                <div className="p-3 bg-white rounded-xl border border-emerald-100 shadow-xs">
-
-                  <div className="text-xl font-extrabold text-emerald-700">
-                    89%
-                  </div>
-
-                  <div className="text-[11px] text-gray-600 flex items-center justify-center gap-1 mt-0.5">
-                    <FaThumbsUp className="text-emerald-600" />
-                    Recommend to a friend
-                  </div>
-
-                </div>
-
-                <div className="p-3 bg-white rounded-xl border border-emerald-100 shadow-xs">
-
-                  <div className="text-xl font-extrabold text-emerald-700">
-                    92%
-                  </div>
-
-                  <div className="text-[11px] text-gray-600 flex items-center justify-center gap-1 mt-0.5">
-                    <FaSmile className="text-emerald-600" />
-                    Positive business outlook
-                  </div>
-
-                </div>
-
-              </div>
-
-            </div>
-
-            <div className="text-center pt-2">
-
-              <button
-                onClick={handleCompanyClick}
-                className="px-5 py-2.5 bg-white border border-gray-300 hover:border-emerald-600 text-gray-800 hover:text-emerald-700 text-xs font-bold rounded-xl transition cursor-pointer"
-              >
-                View all open roles at{" "}
-                {job.companyName} →
-              </button>
-
-            </div>
-
-          </div>
+          <Community key={job.companyName} companyName={job.companyName}/>
         )}
 
       </div>

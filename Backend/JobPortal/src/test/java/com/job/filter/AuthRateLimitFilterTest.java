@@ -15,6 +15,20 @@ import static org.mockito.Mockito.verify;
 
 class AuthRateLimitFilterTest {
 
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings={"/api/reviews","/api/company/verify-email","/api/company/verify-email/confirm"})
+    void limitedWritesIncludeRetryTime(String path) throws Exception {
+        var filter = new AuthRateLimitFilter(1,1,5,1,5,1,new ErrorResponseWriter(new ObjectMapper().registerModule(new JavaTimeModule())));
+        for(int i=0;i<2;i++){
+            var req=new MockHttpServletRequest("POST",path);
+            req.setServletPath(path);
+            var res=new MockHttpServletResponse();
+            filter.doFilter(req,res,mock(FilterChain.class));
+            assertEquals(i==0?200:429,res.getStatus());
+            if(i==1)org.junit.jupiter.api.Assertions.assertTrue(Long.parseLong(res.getHeader("Retry-After"))>0);
+        }
+    }
+
     @Test
     void publicJobSearchReturns429WhenRateLimitExceeded() throws Exception {
         AuthRateLimitFilter filter = new AuthRateLimitFilter(

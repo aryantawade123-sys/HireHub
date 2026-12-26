@@ -332,6 +332,7 @@ function AppliedJobCard({
 
         <div className="flex shrink-0 items-center gap-3">
           <StatusBadge status={status} />
+          {application.resumeViewedAt && <span className="block mt-2 text-emerald-700 text-xs font-semibold">Resume Viewed by Recruiter · {new Date(application.resumeViewedAt).toLocaleString()}</span>}
         </div>
       </div>
 

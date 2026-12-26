@@ -33,4 +33,6 @@ public abstract class User {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Role role;
+    @Column(columnDefinition="boolean default false") private boolean verifiedEmployee;
+    private String verifiedDomain;
 }

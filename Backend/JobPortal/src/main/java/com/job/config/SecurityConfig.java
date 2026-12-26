@@ -31,6 +31,7 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
+                .cors(org.springframework.security.config.Customizer.withDefaults())
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/auth/**").permitAll()
@@ -39,6 +40,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/jobs/*/match").hasRole("JOB_SEEKER")
                         .requestMatchers(HttpMethod.GET, "/jobs/my").hasRole("EMPLOYER")
                         .requestMatchers(HttpMethod.GET, "/jobs/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/reviews", "/api/discussions").permitAll()
+                        .requestMatchers("/api/employer/**").hasRole("EMPLOYER")
                         .anyRequest().authenticated()
                 )
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))

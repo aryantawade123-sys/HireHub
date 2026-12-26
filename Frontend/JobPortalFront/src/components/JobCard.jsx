@@ -1,3 +1,4 @@
+import Rating from '../hub/Rating'
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -8,7 +9,6 @@ import {
   FaBolt,
 } from 'react-icons/fa';
 import CompanyLogo from './CompanyLogo';
-import { getCompanyRating } from '../pages/Home';
 
 // Glassdoor-style salary estimation fallback if employer hasn't specified exact salary
 const getSalaryEstimate = (job) => {
@@ -45,7 +45,6 @@ export default function JobCard({
   onToggleSave,
 }) {
   const navigate = useNavigate();
-  const { rating } = getCompanyRating(job.companyName);
   const salaryText = getSalaryEstimate(job);
 
   const handleCompanyClick = (e) => {
@@ -119,14 +118,12 @@ export default function JobCard({
             >
               {job.companyName}
             </button>
-            <span className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded bg-emerald-50 text-emerald-700 text-[11px] font-bold border border-emerald-200 flex-shrink-0">
-              ★ {rating}
-            </span>
+            <Rating key={job.companyName} company={job.companyName}/>
           </div>
 
           {/* Job Title */}
           <h3 className="text-base font-bold text-gray-900 group-hover:text-emerald-700 transition-colors truncate mt-0.5">
-            {job.title}
+            {job.title} {job.matchPercentage!=null && <span className="text-xs text-emerald-700 bg-emerald-50 rounded-full px-2 py-1">{job.matchPercentage}% Match</span>}
           </h3>
 
           {/* Location */}

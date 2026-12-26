@@ -1,10 +1,12 @@
+import useDismiss from '../../hub/useDismiss'
+import {Inbox} from '../../hub/Messages'
 import { useContext, useState } from 'react';
 import { AuthContext } from '../../context/AuthContext';
 import { FaBriefcase, FaBars, FaTimes, FaBookmark, FaUser, FaSignOutAlt, FaMagic, FaMicrophone } from 'react-icons/fa';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import defaultAvatar from '../../pics/deafult-avatar.png';
-import NotificationBell from '../NotificationBell';
+
 
 export default function NavbarJobSeeker() {
   const { user, logout } = useContext(AuthContext);
@@ -12,6 +14,7 @@ export default function NavbarJobSeeker() {
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const profileRef = useDismiss(setProfileOpen);
 
   const handleLogout = () => {
     logout();
@@ -54,8 +57,9 @@ export default function NavbarJobSeeker() {
             <span className="text-lg font-bold text-gray-900 tracking-tight">HireHub</span>
           </button>
 
-          <div className="hidden md:flex items-center gap-1">
+          <div className="hidden xl:flex items-center gap-1">
             {navLink('/jobs', 'Find Jobs')}
+            {navLink('/coach', 'Career Coach')}
             {navLink('/ai-matches', 'AI Matches')}
             {navLink('/mock-interview', 'Mock Interview')}
             {navLink('/offer-simulator', 'Offer Simulator')}
@@ -71,18 +75,19 @@ export default function NavbarJobSeeker() {
           <button
             onClick={() => navigate('/myjobs')}
             title="Saved & Applied Jobs"
-            className="hidden md:flex items-center justify-center w-9 h-9 rounded-lg text-gray-500 hover:text-blue-600 hover:bg-blue-50 transition cursor-pointer"
+            className="hidden xl:flex items-center justify-center w-9 h-9 rounded-lg text-gray-500 hover:text-blue-600 hover:bg-blue-50 transition cursor-pointer"
           >
             <FaBookmark className="text-base" />
           </button>
 
           {/* Notification Bell */}
-          <NotificationBell />
 
+
+          <Inbox/>
           {/* Profile Dropdown */}
-          <div className="relative">
+          <div ref={profileRef} className="relative">
             <button
-              onClick={() => setProfileOpen(v => !v)}
+              aria-expanded={profileOpen} aria-label="Account options" onClick={() => {closeMenu();setProfileOpen(v => !v)}}
               className="flex items-center gap-2 pl-2 pr-1 py-1 rounded-xl hover:bg-gray-100 transition cursor-pointer"
             >
               <img
@@ -130,8 +135,8 @@ export default function NavbarJobSeeker() {
 
           {/* Mobile Hamburger */}
           <button
-            className="md:hidden p-2 ml-1 text-gray-600 hover:bg-gray-100 rounded-lg transition cursor-pointer"
-            onClick={() => setMenuOpen(!menuOpen)}
+            className="xl:hidden p-2 ml-1 text-gray-600 hover:bg-gray-100 rounded-lg transition cursor-pointer"
+            aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}
             aria-label="Toggle menu"
           >
             {menuOpen ? <FaTimes className="text-lg" /> : <FaBars className="text-lg" />}
@@ -141,7 +146,8 @@ export default function NavbarJobSeeker() {
 
       {/* Mobile Menu */}
       {menuOpen && (
-        <div className="md:hidden border-t border-gray-100 bg-white px-4 py-3 flex flex-col gap-1">
+        <div className="xl:hidden max-h-[80vh] overflow-y-auto border-t border-gray-100 bg-white px-4 py-3 flex flex-col gap-1">
+          <button className="text-left px-3 py-3 text-blue-700 font-semibold" onClick={()=>{navigate("/coach");closeMenu()}}>Career Coach</button>
           <button
             className="text-left px-3 py-3 text-sm font-medium text-gray-700 rounded-lg hover:bg-gray-100 transition cursor-pointer"
             onClick={() => { navigate('/'); closeMenu(); }}

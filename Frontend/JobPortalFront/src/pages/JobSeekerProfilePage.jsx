@@ -36,6 +36,7 @@ export default function JobSeekerProfilePage() {
       .then((res) => {
         const data = res.data;
         setFormData({
+          skills: data.skills, isVerifiedEmployee: data.isVerifiedEmployee,
           name: data.name || "",
           username: data.username || "",
           email: data.email || "",
@@ -123,6 +124,10 @@ export default function JobSeekerProfilePage() {
       }
     }
 
+    if (!hasError && resumeFile) {
+      const profile = await axios.get(API_URL+"/user/me", {headers:{Authorization:"Bearer "+token}}).catch(()=>null);
+      if(profile) {setFormData(profile.data); updateUser(profile.data);setResumeFile(null);}
+    }
     if (!hasError) toast.success("Profile updated successfully");
     setLoading(false);
   };
@@ -134,6 +139,7 @@ export default function JobSeekerProfilePage() {
   return (
     <div className="max-w-4xl mx-auto mt-8 px-4 pb-10">
       <h1 className="text-2xl md:text-3xl font-bold mb-6 md:mb-8">My Profile</h1>
+      <div className="hh row mb-6"><b>Resume skills</b>{formData.skills?.length ? formData.skills.map(skill=><span key={skill} className="pill">{skill}</span>) : <small>Upload a text-based PDF to detect skills.</small>}{formData.isVerifiedEmployee && <span className="pill">✓ Work email verified</span>}<a href="/coach" className="action">Open Career Coach →</a></div>
 
       <form onSubmit={handleSubmit} className="flex flex-col md:flex-row gap-8 md:gap-10 md:items-start">
         {/* Profile Picture */}

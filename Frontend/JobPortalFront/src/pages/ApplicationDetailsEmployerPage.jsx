@@ -3,10 +3,7 @@ import { useParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import API_URL from "../api/config";
 
-const openResume = (url) => {
-  if (!url) return;
-  window.open(`https://docs.google.com/viewer?url=${encodeURIComponent(url)}`, '_blank');
-};
+import openResume from '../hub/openResume'
 
 
 export default function ApplicationDetailsEmployerPage() {

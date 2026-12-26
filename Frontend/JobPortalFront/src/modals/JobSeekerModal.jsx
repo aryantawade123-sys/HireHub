@@ -4,8 +4,8 @@ import { AuthContext } from '../context/AuthContext';
 import { useNavigate, useLocation } from 'react-router-dom';
 import API_URL from '../api/config';
 
-export default function JobSeekerModal({ isOpen, onClose }) {
-  const [activeTab, setActiveTab] = useState('signin');
+export default function JobSeekerModal({ isOpen, onClose, initialTab='signin' }) {
+  const [activeTab, setActiveTab] = useState(initialTab);
   const [profilePic, setProfilePic] = useState(null);
   const [resume, setResume] = useState(null);
   const { login } = useContext(AuthContext);

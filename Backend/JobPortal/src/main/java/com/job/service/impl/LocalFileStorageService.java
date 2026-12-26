@@ -45,7 +45,9 @@ public class LocalFileStorageService implements FileStorageService {
         if (fileKeyOrUrl == null || fileKeyOrUrl.isBlank()) {
             throw new BadRequestException("File key cannot be blank");
         }
-        return baseDir.resolve(fileKeyOrUrl).normalize().toUri().toString();
+        Path path=baseDir.resolve(fileKeyOrUrl).normalize();
+        if(!path.startsWith(baseDir)||!Files.isRegularFile(path))throw new BadRequestException("File unavailable");
+        return path.toUri().toString();
     }
 
     private String store(String folder, MultipartFile file) {

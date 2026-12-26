@@ -31,6 +31,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 public class Job {
+    @Column(columnDefinition="bigint default 0", updatable=false) private long views;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

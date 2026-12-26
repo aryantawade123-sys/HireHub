@@ -17,6 +17,9 @@ import java.util.Set;
 @NoArgsConstructor
 @AllArgsConstructor
 public class JobSeeker extends User {
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name="job_seeker_skills", joinColumns=@JoinColumn(name="job_seeker_id"))
+    private Set<String> skills = new HashSet<>();
 
     @Column(name = "resume_url")
     private String resumeUrl;

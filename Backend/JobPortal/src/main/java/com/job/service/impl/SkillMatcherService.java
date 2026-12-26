@@ -89,7 +89,7 @@ public class SkillMatcherService {
         Set<String> unique = new LinkedHashSet<>();
         for (String skill : skills) {
             if (skill != null && !skill.isBlank()) {
-                unique.add(skill.trim());
+                if (unique.stream().noneMatch(skill.trim()::equalsIgnoreCase)) unique.add(skill.trim());
             }
         }
         return new ArrayList<>(unique);

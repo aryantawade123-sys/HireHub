@@ -75,7 +75,11 @@ public class S3FileStorageService implements FileStorageService {
             throw new BadRequestException("S3 object key cannot be blank");
         }
         if (fileKeyOrUrl.startsWith("https://") || fileKeyOrUrl.startsWith("http://")) {
-            return fileKeyOrUrl;
+            java.net.URI uri = java.net.URI.create(fileKeyOrUrl);
+            String host = uri.getHost();
+            if (host == null || !host.startsWith(bucketName + ".s3") || !host.endsWith(".amazonaws.com")
+                    || !uri.getPath().startsWith("/resumes/")) return fileKeyOrUrl;
+            fileKeyOrUrl = uri.getPath().substring(1);
         }
         GetObjectRequest getObjectRequest = GetObjectRequest.builder()
                 .bucket(bucketName)

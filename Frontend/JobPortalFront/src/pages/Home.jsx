@@ -1,3 +1,4 @@
+import Rating from '../hub/Rating'
 import { useState, useEffect, useContext, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -12,22 +13,6 @@ import { AuthContext } from '../context/AuthContext';
 import Footer from '../components/Footer';
 import CompanyLogo from '../components/CompanyLogo';
 import API_URL from '../api/config';
-
-// Deterministic rating helper to provide authentic Glassdoor-style ratings
-// eslint-disable-next-line react-refresh/only-export-components
-export const getCompanyRating = (name = '') => {
-  if (!name) return { rating: '4.2', reviews: '342' };
-  let hash = 0;
-  for (let i = 0; i < name.length; i++) {
-    hash = name.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  const ratingNum = 4.0 + (Math.abs(hash) % 9) * 0.1;
-  const reviewsCount = 120 + (Math.abs(hash) % 850);
-  return {
-    rating: ratingNum.toFixed(1),
-    reviews: reviewsCount.toLocaleString(),
-  };
-};
 
 const formatCompensation = (job) => {
   if (job?.salary) return job.salary;
@@ -62,6 +47,7 @@ export default function Home() {
       setLoadingJobs(true);
       setJobsError(false);
       const res = await fetch(`${API_URL}/jobs?page=0&size=6`, {
+        headers: { ...(localStorage.getItem("token") ? {Authorization:"Bearer "+localStorage.getItem("token")} : {}), },
         signal: typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(30000) : undefined,
       });
       if (!res.ok) {
@@ -192,6 +178,7 @@ export default function Home() {
               </div>
             </form>
 
+            {isJobSeeker && <div className="hh panel row justify-between text-left mt-5"><div><div className="eyebrow">Career coach</div><b>Found a role you like?</b><p>Compare your resume with the job description and rehearse five interview questions.</p></div><button className="primary" onClick={()=>navigate("/coach")}>Start preparing →</button></div>}
             {/* Popular Searches */}
             <div className="flex items-center justify-center flex-wrap gap-2 mt-4 text-xs">
               <span className="text-gray-500 font-medium mr-1">Trending:</span>
@@ -390,7 +377,6 @@ export default function Home() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {featuredJobs.map((job) => {
-              const { rating } = getCompanyRating(job.companyName);
               return (
                 <div
                   key={job.id}
@@ -409,9 +395,7 @@ export default function Home() {
                           <span className="text-xs font-semibold text-gray-700 truncate">
                             {job.companyName}
                           </span>
-                          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-gray-100 text-gray-800 text-[11px] font-bold">
-                            ★ {rating}
-                          </span>
+                          <Rating key={job.companyName} company={job.companyName}/>
                         </div>
                         <h3 className="text-base font-bold text-gray-950 group-hover:underline transition truncate mt-0.5">
                           {job.title}

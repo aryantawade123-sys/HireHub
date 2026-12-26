@@ -1,3 +1,5 @@
+import useDismiss from '../../hub/useDismiss'
+import {Inbox} from '../../hub/Messages'
 import { useContext, useState } from 'react';
 import { AuthContext } from '../../context/AuthContext';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -11,6 +13,7 @@ export default function NavbarEmployer() {
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const profileRef = useDismiss(setProfileOpen);
 
   const handleLogout = () => {
     logout();
@@ -52,7 +55,7 @@ export default function NavbarEmployer() {
             <span className="text-lg font-bold text-gray-900 tracking-tight">HireHub</span>
           </button>
 
-          <div className="hidden md:flex items-center gap-1">
+          <div className="hidden xl:flex items-center gap-1">
             {navLink('/dashboard', 'Dashboard')}
             {navLink('/employer/jobs', 'My Jobs')}
             {navLink('/employer/applicants', 'Applicants')}
@@ -65,15 +68,16 @@ export default function NavbarEmployer() {
         <div className="flex items-center gap-3">
           <button
             onClick={() => navigate('/create-job')}
-            className="hidden md:flex items-center gap-1.5 px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded-lg hover:bg-blue-700 transition cursor-pointer shadow-sm"
+            className="hidden xl:flex items-center gap-1.5 px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded-lg hover:bg-blue-700 transition cursor-pointer shadow-sm"
           >
             <FaPlus className="text-xs" /> Post Job
           </button>
 
+          <Inbox/>
           {/* Profile Dropdown */}
-          <div className="relative">
+          <div ref={profileRef} className="relative">
             <button
-              onClick={() => setProfileOpen(v => !v)}
+              aria-expanded={profileOpen} aria-label="Account options" onClick={() => {closeMenu();setProfileOpen(v => !v)}}
               className="flex items-center gap-2 pl-2 pr-1 py-1 rounded-xl hover:bg-gray-100 transition cursor-pointer"
             >
               <img
@@ -121,8 +125,8 @@ export default function NavbarEmployer() {
 
           {/* Mobile Hamburger */}
           <button
-            className="md:hidden p-2 ml-1 text-gray-600 hover:bg-gray-100 rounded-lg transition cursor-pointer"
-            onClick={() => setMenuOpen(!menuOpen)}
+            className="xl:hidden p-2 ml-1 text-gray-600 hover:bg-gray-100 rounded-lg transition cursor-pointer"
+            aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}
             aria-label="Toggle menu"
           >
             {menuOpen ? <FaTimes className="text-lg" /> : <FaBars className="text-lg" />}
@@ -132,7 +136,7 @@ export default function NavbarEmployer() {
 
       {/* Mobile Menu */}
       {menuOpen && (
-        <div className="md:hidden border-t border-gray-100 bg-white px-4 py-3 flex flex-col gap-1">
+        <div className="xl:hidden max-h-[80vh] overflow-y-auto border-t border-gray-100 bg-white px-4 py-3 flex flex-col gap-1">
           <div className="px-3 py-2 text-xs text-gray-400 font-semibold uppercase tracking-wider">
             {user?.companyName || 'Employer'}
           </div>

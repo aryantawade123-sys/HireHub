@@ -1,3 +1,4 @@
+import Analytics from '../hub/Analytics'
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -55,6 +56,7 @@ function StatCard({ icon, label, value, color, onClick, className = "" }) {
 }
 
 export default function EmployerDashboard() {
+  const [revision, refreshDashboard] = useState(0);
   const navigate = useNavigate();
 
   let user = null;
@@ -109,7 +111,7 @@ export default function EmployerDashboard() {
     }
 
     fetchApplications();
-  }, []);
+  }, [revision]);
 
   useEffect(() => {
     async function fetchSilverMedalists() {
@@ -125,7 +127,7 @@ export default function EmployerDashboard() {
     }
 
     fetchSilverMedalists();
-  }, []);
+  }, [revision]);
 
   useEffect(() => {
     async function fetchFunnelAnalytics() {
@@ -141,7 +143,7 @@ export default function EmployerDashboard() {
     }
 
     fetchFunnelAnalytics();
-  }, []);
+  }, [revision]);
 
   useEffect(() => {
     async function fetchJobs() {
@@ -163,7 +165,7 @@ export default function EmployerDashboard() {
     }
 
     fetchJobs();
-  }, []);
+  }, [revision]);
 
   const isNew = (appliedAt) => {
     const daysAgo =
@@ -198,7 +200,7 @@ export default function EmployerDashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-100 via-purple-50 to-pink-50 p-6">
+    <div className="min-h-screen bg-slate-50 p-2 md:p-6">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-8 backdrop-blur-md">
 
         {/* Header */}
@@ -223,6 +225,7 @@ export default function EmployerDashboard() {
           </button>
         </div>
 
+        <Analytics onChange={()=>refreshDashboard(v=>v+1)}/>
         {/* Stats Grid */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
 

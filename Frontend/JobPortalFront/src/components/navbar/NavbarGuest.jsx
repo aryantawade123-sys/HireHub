@@ -6,32 +6,11 @@ export default function NavbarGuest({ onOpenJobSeeker, onOpenEmployer }) {
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState(null);
-  const closeTimeoutRef = useRef(null);
   const navAuthRef = useRef(null);
 
   const closeMenu = () => setMenuOpen(false);
 
-  const clearCloseTimeout = () => {
-    if (closeTimeoutRef.current) {
-      clearTimeout(closeTimeoutRef.current);
-      closeTimeoutRef.current = null;
-    }
-  };
-
-  const handleDropdownEnter = (name) => {
-    clearCloseTimeout();
-    setOpenDropdown(name);
-  };
-
-  const handleDropdownLeave = () => {
-    clearCloseTimeout();
-    closeTimeoutRef.current = setTimeout(() => {
-      setOpenDropdown(null);
-    }, 150);
-  };
-
   const handleDropdownToggle = (name) => {
-    clearCloseTimeout();
     setOpenDropdown((prev) => (prev === name ? null : name));
   };
 
@@ -43,13 +22,12 @@ export default function NavbarGuest({ onOpenJobSeeker, onOpenEmployer }) {
     };
     document.addEventListener('mousedown', handleOutsideClick);
     return () => {
-      clearCloseTimeout();
       document.removeEventListener('mousedown', handleOutsideClick);
     };
   }, []);
 
   return (
-    <nav aria-label="Main navigation" className="w-full bg-white border-b border-gray-200 sticky top-0 z-50 shadow-sm">
+    <nav onKeyDown={e=>{if(e.key==="Escape"){setOpenDropdown(null);closeMenu()}}} aria-label="Main navigation" className="w-full bg-white border-b border-gray-200 sticky top-0 z-50 shadow-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
 
         {/* ── LEFT: Logo + Desktop Nav ── */}
@@ -104,8 +82,6 @@ export default function NavbarGuest({ onOpenJobSeeker, onOpenEmployer }) {
               <div
                 key={item.id}
                 className="relative"
-                onMouseEnter={() => handleDropdownEnter(item.id)}
-                onMouseLeave={handleDropdownLeave}
               >
                 <button
                   type="button"
@@ -124,7 +100,7 @@ export default function NavbarGuest({ onOpenJobSeeker, onOpenEmployer }) {
                         <button
                           type="button"
                           onClick={() => {
-                            onOpenJobSeeker();
+                            onOpenJobSeeker(item.id);
                             setOpenDropdown(null);
                           }}
                           className="w-full px-3 py-2.5 hover:bg-blue-50 hover:text-blue-600 text-left text-sm font-medium text-gray-700 rounded-lg transition cursor-pointer"
@@ -134,7 +110,7 @@ export default function NavbarGuest({ onOpenJobSeeker, onOpenEmployer }) {
                         <button
                           type="button"
                           onClick={() => {
-                            onOpenEmployer();
+                            onOpenEmployer(item.id);
                             setOpenDropdown(null);
                           }}
                           className="w-full px-3 py-2.5 hover:bg-blue-50 hover:text-blue-600 text-left text-sm font-medium text-gray-700 rounded-lg transition cursor-pointer"
@@ -161,7 +137,7 @@ export default function NavbarGuest({ onOpenJobSeeker, onOpenEmployer }) {
           </button>
           <button
             type="button"
-            onClick={onOpenJobSeeker}
+            onClick={()=>onOpenJobSeeker("signup")}
             className="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700 transition cursor-pointer"
           >
             Sign Up

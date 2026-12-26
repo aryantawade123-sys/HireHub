@@ -121,7 +121,7 @@ export default function Jobs() {
       const response = await fetch(
         `${API_URL}/jobs?page=${page}&size=${size}`,
         {
-          headers: {
+          headers: { ...(localStorage.getItem("token") ? {Authorization:"Bearer "+localStorage.getItem("token")} : {}),
             "Content-Type": "application/json",
           },
         }
@@ -150,7 +150,7 @@ export default function Jobs() {
         } else {
           try {
             const jobResponse = await fetch(`${API_URL}/jobs/${targetJobId}`, {
-              headers: {
+              headers: { ...(localStorage.getItem("token") ? {Authorization:"Bearer "+localStorage.getItem("token")} : {}),
                 "Content-Type": "application/json",
               },
             });
@@ -184,7 +184,7 @@ export default function Jobs() {
   // =========================================================
   const fetchAllJobsForSearch = async () => {
     const firstResponse = await fetch(`${API_URL}/jobs?page=0&size=10`, {
-      headers: {
+      headers: { ...(localStorage.getItem("token") ? {Authorization:"Bearer "+localStorage.getItem("token")} : {}),
         "Content-Type": "application/json",
       },
     });
@@ -202,7 +202,7 @@ export default function Jobs() {
       for (let page = 1; page < totalPagesFromApi; page++) {
         pageRequests.push(
           fetch(`${API_URL}/jobs?page=${page}&size=10`, {
-            headers: {
+            headers: { ...(localStorage.getItem("token") ? {Authorization:"Bearer "+localStorage.getItem("token")} : {}),
               "Content-Type": "application/json",
             },
           })
@@ -399,6 +399,7 @@ export default function Jobs() {
   };
 
   const handleSelectJob = (job) => {
+    apiClient.get("/jobs/"+job.id).catch(()=>{});
     setSelectedJob(job);
     setShowMobileDetails(true);
   };

@@ -4,6 +4,7 @@ import lombok.Data;
 
 @Data
 public class EmployerProfileDTO {
+    @com.fasterxml.jackson.annotation.JsonProperty("isVerifiedEmployee") private boolean verifiedEmployee;
     private Long id;
     private String username;
     private String name;

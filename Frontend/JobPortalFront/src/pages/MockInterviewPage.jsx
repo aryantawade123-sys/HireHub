@@ -1,3 +1,4 @@
+import {useLocation} from 'react-router-dom'
 import { useRef, useState } from 'react';
 import {
   FaArrowRight,
@@ -15,8 +16,9 @@ import apiClient from '../api/client';
 const MAX_QUESTIONS = 5;
 
 export default function MockInterviewPage() {
-  const [roleTitle, setRoleTitle] = useState('');
-  const [jobDescription, setJobDescription] = useState('');
+  const target=useLocation().state;
+  const [roleTitle, setRoleTitle] = useState(target?.title||'');
+  const [jobDescription, setJobDescription] = useState(target?.description||'');
   const [answer, setAnswer] = useState('');
   const [history, setHistory] = useState([]);
   const [currentQuestion, setCurrentQuestion] = useState('');
@@ -27,11 +29,24 @@ export default function MockInterviewPage() {
   const [error, setError] = useState('');
   const recognitionRef = useRef(null);
 
+  const [offline, setOffline] = useState(false);
+  const practiceQuestions = [
+    `Which experience best prepares you for the ${roleTitle} role?`,
+    `Describe how you used ${jobDescription.match(/Candidate skills: ([^,\n]+)/)?.[1]?.slice(0,50) || 'a key skill from the role'} to solve a difficult problem.`,
+    'What competing approaches did you consider and how did you decide?',
+    'Tell me about a disagreement with a teammate. How did you resolve it?',
+    'Which requirement would you need to learn first and how would you demonstrate progress?',
+  ];
   const startInterview = async (event) => {
     event.preventDefault();
     const cleanRole = roleTitle.trim();
     if (!cleanRole) {
       setError('Enter a role title to start your practice interview.');
+      return;
+    }
+    if (offline) {
+      setError('');
+      setCurrentQuestion(practiceQuestions[0]);
       return;
     }
     setError('');
@@ -43,7 +58,7 @@ export default function MockInterviewPage() {
         history: [],
         currentQuestion: '',
         answer: '',
-      });
+      }, {timeout: 65000});
       setCurrentQuestion(data.question);
       setLatestFeedback(null);
     } catch (requestError) {
@@ -56,6 +71,19 @@ export default function MockInterviewPage() {
   const submitAnswer = async (event) => {
     event.preventDefault();
     if (!answer.trim() || !currentQuestion || loading) return;
+    if (offline) {
+      const feedback = answer.trim().split(/\s+/).length < 20 ?
+        "Expand your example. Describe the situation, your specific action and the outcome." :
+        /\d/.test(answer) ? "Explain what changed from the baseline and which action drove the change." :
+        "Include a measurable result if available, or describe observable changes.";
+      const next = history.length + 1;
+      setHistory([...history, {question:currentQuestion, answer, feedback}]);
+      setLatestFeedback({feedback});
+      setCurrentQuestion(practiceQuestions[next] || '');
+      setComplete(next === MAX_QUESTIONS);
+      setAnswer('');
+      return;
+    }
 
     setError('');
     setLoading(true);
@@ -66,7 +94,7 @@ export default function MockInterviewPage() {
         history,
         currentQuestion,
         answer: answer.trim(),
-      });
+      }, {timeout: 65000});
       setHistory((previous) => [
         ...previous,
         { question: currentQuestion, answer: answer.trim(), feedback: data.feedback || '' },
@@ -178,6 +206,8 @@ export default function MockInterviewPage() {
               placeholder="Paste a few key responsibilities or skills…"
               className="mt-2 w-full resize-y rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-indigo-400 focus:ring-4 focus:ring-indigo-50"
             />
+            <label className="block my-3 text-sm"><input type="checkbox" checked={offline} onChange={e=>setOffline(e.target.checked)}/> Offline practice with scripted questions and basic feedback</label>
+            {!offline && <small>AI mode sends role details and answers to Anthropic.</small>}
             {error && (
               <p role="alert" className="mt-4 flex items-start gap-2 rounded-xl bg-red-50 px-3.5 py-3 text-sm text-red-700">
                 <FaExclamationCircle className="mt-1 shrink-0" /> {error}
@@ -198,7 +228,7 @@ export default function MockInterviewPage() {
               {currentQuestion && (
                 <>
                   <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-indigo-600">
-                    <FaRobot /> Interviewer
+                    <FaRobot /> {offline ? "Offline practice" : "Interviewer"}
                   </div>
                   <h2 className="mt-3 text-xl font-bold leading-8 text-slate-900">{currentQuestion}</h2>
                   <form onSubmit={submitAnswer}>

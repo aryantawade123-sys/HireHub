@@ -4,8 +4,8 @@ import { toast } from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
 import API_URL from '../api/config';
 
-export default function EmployerModal({ isOpen, onClose }) {
-  const [activeTab, setActiveTab] = useState('signin');
+export default function EmployerModal({ isOpen, onClose, initialTab='signin' }) {
+  const [activeTab, setActiveTab] = useState(initialTab);
   const [profilePic, setProfilePic] = useState(null);
   const { login } = useContext(AuthContext);
   const navigate = useNavigate();
