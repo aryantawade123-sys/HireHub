@@ -2,7 +2,7 @@ import { useState, useContext } from 'react';
 import { AuthContext } from '../context/AuthContext';
 import { toast } from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
-import API_URL from '../api/config';
+import API_URL, { authRequest } from '../api/config';
 
 export default function EmployerModal({ isOpen, onClose, initialTab='signin' }) {
   const [activeTab, setActiveTab] = useState(initialTab);
@@ -43,7 +43,7 @@ export default function EmployerModal({ isOpen, onClose, initialTab='signin' }) 
   const handleSignUp = async (e) => {
     e.preventDefault();
     try {
-      const res = await fetch(`${API_URL}/auth/signup/employer`, {
+      const res = await authRequest(`${API_URL}/auth/signup/employer`, {
         method: "POST",
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(signupData)
@@ -69,13 +69,13 @@ export default function EmployerModal({ isOpen, onClose, initialTab='signin' }) 
   const performSignIn = async (credentials) => {
     setSigningIn(true);
     try {
-      const loginRes = await fetch(`${API_URL}/auth/signin`, {
+      const loginRes = await authRequest(`${API_URL}/auth/signin`, {
         method: "POST",
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(credentials)
       });
 
-      if (!loginRes.ok) throw new Error("Invalid credentials");
+      if (!loginRes.ok) throw new Error("Check your username and password.");
 
       const data = await loginRes.json();
       const token = data.token.replace(/\n/g, '');

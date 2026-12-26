@@ -2,7 +2,7 @@ import { useState, useContext } from 'react';
 import { toast } from 'react-toastify';
 import { AuthContext } from '../context/AuthContext';
 import { useNavigate, useLocation } from 'react-router-dom';
-import API_URL from '../api/config';
+import API_URL, { authRequest } from '../api/config';
 
 export default function JobSeekerModal({ isOpen, onClose, initialTab='signin' }) {
   const [activeTab, setActiveTab] = useState(initialTab);
@@ -49,7 +49,7 @@ export default function JobSeekerModal({ isOpen, onClose, initialTab='signin' })
   const handleSignUp = async (e) => {
     e.preventDefault();
     try {
-      const signupRes = await fetch(`${API_URL}/auth/signup/jobseeker`, {
+      const signupRes = await authRequest(`${API_URL}/auth/signup/jobseeker`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData)
@@ -76,13 +76,13 @@ export default function JobSeekerModal({ isOpen, onClose, initialTab='signin' })
   const performSignIn = async (credentials) => {
     setSigningIn(true);
     try {
-      const loginRes = await fetch(`${API_URL}/auth/signin`, {
+      const loginRes = await authRequest(`${API_URL}/auth/signin`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(credentials)
       });
 
-      if (!loginRes.ok) throw new Error("Invalid credentials");
+      if (!loginRes.ok) throw new Error("Check your username and password.");
 
       const data = await loginRes.json();
       const token = data.token.replace(/\n/g, '');
