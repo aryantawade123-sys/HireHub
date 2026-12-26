@@ -11,6 +11,7 @@ export default function NavbarGuest({ onOpenJobSeeker, onOpenEmployer }) {
   const closeMenu = () => setMenuOpen(false);
 
   const handleDropdownToggle = (name) => {
+    closeMenu();
     setOpenDropdown((prev) => (prev === name ? null : name));
   };
 
@@ -20,15 +21,15 @@ export default function NavbarGuest({ onOpenJobSeeker, onOpenEmployer }) {
         setOpenDropdown(null);
       }
     };
-    document.addEventListener('mousedown', handleOutsideClick);
+    document.addEventListener('pointerdown', handleOutsideClick);
     return () => {
-      document.removeEventListener('mousedown', handleOutsideClick);
+      document.removeEventListener('pointerdown', handleOutsideClick);
     };
   }, []);
 
   return (
     <nav onKeyDown={e=>{if(e.key==="Escape"){setOpenDropdown(null);closeMenu()}}} aria-label="Main navigation" className="w-full bg-white border-b border-gray-200 sticky top-0 z-50 shadow-sm">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 max-md:px-2 h-16 flex items-center justify-between">
 
         {/* ── LEFT: Logo + Desktop Nav ── */}
         <div className="flex items-center gap-8">
@@ -40,7 +41,7 @@ export default function NavbarGuest({ onOpenJobSeeker, onOpenEmployer }) {
             <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center shadow-sm group-hover:bg-blue-700 transition">
               <FaBriefcase className="text-white text-sm" />
             </div>
-            <span className="text-lg font-bold text-gray-900 tracking-tight">HireHub</span>
+            <span className="max-[380px]:hidden text-lg font-bold text-gray-900 tracking-tight">HireHub</span>
           </button>
 
           <div className="hidden md:flex items-center gap-1">
@@ -59,21 +60,21 @@ export default function NavbarGuest({ onOpenJobSeeker, onOpenEmployer }) {
           </div>
         </div>
 
-        {/* ── RIGHT: Auth Buttons (Desktop) ── */}
-        <div ref={navAuthRef} className="hidden md:flex items-center gap-3">
+        {/* ── RIGHT: Auth Buttons (all screens) ── */}
+        <div ref={navAuthRef} className="flex items-center gap-1 md:gap-3 ml-auto">
           {[
             {
               id: 'login',
-              label: 'Sign In',
+              label: 'Login',
               buttonClass:
-                'px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 hover:border-gray-400 text-sm font-medium text-gray-700 transition flex items-center gap-1.5 cursor-pointer',
+                'px-2 md:px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 hover:border-gray-400 text-sm font-medium text-gray-700 transition flex items-center gap-1.5 cursor-pointer',
               chevronClass: 'text-[9px] text-gray-400',
             },
             {
               id: 'signup',
-              label: 'Get Started',
+              label: 'Sign Up',
               buttonClass:
-                'px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm font-semibold transition flex items-center gap-1.5 cursor-pointer shadow-sm',
+                'px-2 md:px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm font-semibold transition flex items-center gap-1.5 cursor-pointer shadow-sm',
               chevronClass: 'text-[9px] text-blue-200',
             },
           ].map((item) => {
@@ -86,15 +87,15 @@ export default function NavbarGuest({ onOpenJobSeeker, onOpenEmployer }) {
                 <button
                   type="button"
                   aria-expanded={isOpen}
-                  aria-haspopup="menu"
+                  aria-controls={isOpen ? item.id + "-roles" : undefined}
                   onClick={() => handleDropdownToggle(item.id)}
                   className={item.buttonClass}
                 >
                   {item.label}
-                  <FaChevronDown className={item.chevronClass} />
+                  <FaChevronDown className={item.chevronClass + (isOpen ? " rotate-180" : "")} />
                 </button>
                 {isOpen && (
-                  <div className="absolute right-0 top-full pt-2 min-w-[200px] z-50">
+                  <div id={item.id + "-roles"} className="absolute right-0 top-full pt-2 min-w-[200px] z-50">
                     <div className="bg-white border border-gray-200 shadow-xl rounded-xl overflow-hidden">
                       <div className="p-2">
                         <button
@@ -126,25 +127,11 @@ export default function NavbarGuest({ onOpenJobSeeker, onOpenEmployer }) {
           })}
         </div>
 
-        {/* ── MOBILE: Buttons + Hamburger ── */}
-        <div className="flex md:hidden items-center gap-2">
+        <div className="md:hidden">
           <button
             type="button"
-            onClick={onOpenJobSeeker}
-            className="px-3 py-1.5 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 transition cursor-pointer"
-          >
-            Login
-          </button>
-          <button
-            type="button"
-            onClick={()=>onOpenJobSeeker("signup")}
-            className="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700 transition cursor-pointer"
-          >
-            Sign Up
-          </button>
-          <button
-            type="button"
-            onClick={() => setMenuOpen(!menuOpen)}
+            aria-expanded={menuOpen}
+            onClick={() => { setOpenDropdown(null); setMenuOpen(!menuOpen); }}
             className="p-2 ml-1 text-gray-600 hover:bg-gray-100 rounded-lg transition cursor-pointer"
             aria-label="Toggle menu"
           >
