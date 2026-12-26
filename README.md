@@ -8,9 +8,14 @@ It supports **secure authentication**, job browsing, filtering, saving, applying
 This project is designed to provide a **real-world job marketplace experience** — from a job seeker discovering, applying, and tracking jobs,  
 to an employer posting jobs, managing applicants, and making hiring decisions.  
 
-**[Run HireHub locally](IMPLEMENTATION.md#run-locally)**
+## Quick links
 
-HireHub has no verified public demo. The original [FullStackJobPortal](https://github.com/ahmedhossam32/FullStackJobPortal) demo runs a different version called JobPort. It does not include HireHub’s account picker or career coach.
+- [HireHub on GitHub](https://github.com/aryantawade123-sys/HireHub)
+- [Run HireHub locally](IMPLEMENTATION.md#run-locally)
+- [Original JobPort live demo](https://www.jobportal.dev/)
+- [Original FullStackJobPortal source code](https://github.com/ahmedhossam32/FullStackJobPortal)
+
+The JobPort demo runs the original project. HireHub’s updated account picker and career coach are available in the HireHub repository.
 
 ## 📖 About the Project
 
