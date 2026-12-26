@@ -1,0 +1,11 @@
+**
+!deploy/**
+!Frontend/JobPortalFront/package*.json
+!Frontend/JobPortalFront/index.html
+!Frontend/JobPortalFront/vite.config.js
+!Frontend/JobPortalFront/public/**
+!Frontend/JobPortalFront/src/**
+!Backend/JobPortal/pom.xml
+!Backend/JobPortal/src/main/**
+**/application.properties
+**/.env*

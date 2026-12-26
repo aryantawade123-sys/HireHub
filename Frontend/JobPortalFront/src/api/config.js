@@ -1,4 +1,5 @@
-const API_URL = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? window.location.origin + '/backend' : 'http://localhost:8080');
+const endpoint = import.meta.env.VITE_API_URL;
+const API_URL = endpoint?.startsWith("/") ? window.location.origin + endpoint : endpoint || (import.meta.env.DEV ? window.location.origin + '/backend' : 'http://localhost:8080');
 export default API_URL;
 
 export async function authRequest(url, options) {

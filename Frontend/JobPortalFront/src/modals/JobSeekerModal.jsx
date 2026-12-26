@@ -255,7 +255,7 @@ export default function JobSeekerModal({ isOpen, onClose, initialTab='signin' })
                   <><div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />Signing in...</>
                 ) : 'Sign In'}
               </button>
-              <div className="pt-2 border-t border-gray-100">
+              {import.meta.env.VITE_DEMO_ACCOUNTS !== 'false' && <div className="pt-2 border-t border-gray-100">
                 <button
                   type="button"
                   disabled={signingIn}
@@ -264,7 +264,7 @@ export default function JobSeekerModal({ isOpen, onClose, initialTab='signin' })
                 >
                   Recruiter Quick Demo: Sign in as Demo Job Seeker
                 </button>
-              </div>
+              </div>}
               <p className="text-center text-xs text-gray-500">
                 No account?{' '}
                 <button type="button" onClick={() => setActiveTab('signup')} className="text-blue-600 font-semibold hover:underline cursor-pointer">

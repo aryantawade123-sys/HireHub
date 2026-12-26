@@ -20,6 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Component
+@org.springframework.boot.autoconfigure.condition.ConditionalOnProperty(name = "app.seed-demo", havingValue = "true", matchIfMissing = true)
 public class DataSeeder implements CommandLineRunner {
 
     @PersistenceContext

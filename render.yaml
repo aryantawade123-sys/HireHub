@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: hirehub-aryan
+    runtime: docker
+    dockerfilePath: ./deploy/Dockerfile
+    dockerContext: .
+    plan: free
+    region: oregon
+    healthCheckPath: /backend/actuator/health
+    envVars:
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DB_HOST
+        fromDatabase: { name: hirehub-db, property: host }
+      - key: DB_PORT
+        fromDatabase: { name: hirehub-db, property: port }
+      - key: DB_NAME
+        fromDatabase: { name: hirehub-db, property: database }
+      - key: DB_USERNAME
+        fromDatabase: { name: hirehub-db, property: user }
+      - key: DB_PASSWORD
+        fromDatabase: { name: hirehub-db, property: password }
+databases:
+  - name: hirehub-db
+    plan: free
+    region: oregon
+    ipAllowList: []

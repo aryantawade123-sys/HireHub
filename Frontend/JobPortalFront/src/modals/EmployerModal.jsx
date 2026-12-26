@@ -170,7 +170,7 @@ export default function EmployerModal({ isOpen, onClose, initialTab='signin' }) 
                   </>
                 ) : 'Sign In'}
               </button>
-              <div className="pt-2 border-t border-gray-100">
+              {import.meta.env.VITE_DEMO_ACCOUNTS !== 'false' && <div className="pt-2 border-t border-gray-100">
                 <button
                   type="button"
                   disabled={signingIn}
@@ -179,7 +179,7 @@ export default function EmployerModal({ isOpen, onClose, initialTab='signin' }) 
                 >
                   Recruiter Quick Demo: Sign in as Demo Employer
                 </button>
-              </div>
+              </div>}
             </form>
           ) : (
             <form className="space-y-4" onSubmit={handleSignUp}>
