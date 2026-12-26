@@ -1,4 +1,4 @@
-# 💼 Full Stack Job Portal App
+# 💼 HireHub
 
 ![CI](https://github.com/aryantawade123-sys/HireHub/actions/workflows/ci.yml/badge.svg)
 
@@ -8,12 +8,9 @@ It supports **secure authentication**, job browsing, filtering, saving, applying
 This project is designed to provide a **real-world job marketplace experience** — from a job seeker discovering, applying, and tracking jobs,  
 to an employer posting jobs, managing applicants, and making hiring decisions.  
 
-Every feature was **planned, built, and tested end-to-end**, covering frontend, backend, database, and API integration.
+**[Run HireHub locally](IMPLEMENTATION.md#run-locally)**
 
----
-🌐 **Live Demo:** [jobportal.dev](https://www.jobportal.dev/)  
-📁 **GitHub:** [FullStackJobPortal](https://github.com/ahmedhossam32/FullStackJobPortal)
----
+HireHub has no verified public demo. The original [FullStackJobPortal](https://github.com/ahmedhossam32/FullStackJobPortal) demo runs a different version called JobPort. It does not include HireHub’s account picker or career coach.
 
 ## 📖 About the Project
 
@@ -51,10 +48,8 @@ please navigate to the [Backend README](./Backend/JobPortal/README.md).
 - Tailwind CSS
 
 ### ☁️ Deployment
-- DigitalOcean — Backend (Spring Boot + PostgreSQL)
-- Vercel — Frontend (React)
-- Cloudinary / AWS S3 — File & image storage
-- Custom domain — [jobportal.dev](https://www.jobportal.dev/)
+
+A public deployment requires a Spring Boot server and PostgreSQL. Set `VITE_API_URL` to the backend URL before building the frontend and include the frontend origin in Spring’s `cors.allowed-origins`.
 
 ---
 
@@ -152,7 +147,6 @@ please navigate to the [Backend README](./Backend/JobPortal/README.md).
 - **Dockerized backend** for consistent and portable deployment.
 - **CORS security** restricted to specific allowed origins only.
 - **Responsive design** that adapts to all screen sizes including mobile.
-- **Deployed with a custom domain** — fully accessible at [jobportal.dev](https://www.jobportal.dev/).
 
 ---
 
