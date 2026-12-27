@@ -35,4 +35,6 @@ public abstract class User {
     private Role role;
     @Column(columnDefinition="boolean default false") private boolean verifiedEmployee;
     private String verifiedDomain;
+    @Column(nullable = false, columnDefinition = "boolean default false")
+    private boolean demoAccount;
 }

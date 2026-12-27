@@ -3,7 +3,7 @@ WORKDIR /ui
 COPY Frontend/JobPortalFront/package*.json ./
 RUN npm ci
 COPY Frontend/JobPortalFront/ ./
-RUN VITE_DEMO_ACCOUNTS=false VITE_API_URL=/backend npm run build
+RUN VITE_DEMO_ACCOUNTS=true VITE_API_URL=/backend npm run build
 
 FROM maven:3.9-eclipse-temurin-17 AS api
 WORKDIR /api

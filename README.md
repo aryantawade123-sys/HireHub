@@ -105,13 +105,19 @@ A public deployment requires a Spring Boot server and PostgreSQL. Set `VITE_API_
    ./mvnw spring-boot:run
    ```
 
-### Local development credentials only
+### Production sandbox
 
-The Render deployment disables these accounts. Register your own test account and use a fictional PDF resume. Uploaded files can disappear on restart.
+Open **Login** and choose either role. Both sign-in forms offer **Demo as Job Seeker** and **Demo as Recruiter**. They use the ordinary JWT sign-in and profile endpoints. The accounts are shared. Use synthetic data only.
 
-`DataSeeder` populates 150 sample jobs across 15 demo employer accounts and a demo job seeker account when the database is empty (also available via **1-click Recruiter Quick Demo** buttons in the Sign In modals):
-- **Demo Job Seeker:** `demo_seeker` (`seeker@hirehub.demo`) / `Demo@12345`
-- **Demo Employer:** `demo_employer_1`..`demo_employer_15` (`employer1@hirehub.demo`) / `Demo@12345`
+| Demo | Username | Email | Destination |
+|---|---|---|---|
+| Job seeker | demo_seeker | seeker@hirehub.demo | /jobs |
+| Recruiter | demo_employer_1 | employer1@hirehub.demo | /dashboard |
+
+At midnight in the server time zone, Spring restores the managed profiles, clears the demo seeker's saved jobs and applications, deletes demo notifications and removes demo refresh tokens. Existing access tokens remain usable until expiration. Shared demos can browse, save jobs and manage notifications. Use an individual account for uploads, applications or hiring actions.
+
+Production requires [Cloudinary configuration](deploy/README.md). The separate local development seeder can still create 150 example jobs when the database is empty. The Render practice catalog is independent.
+
 
 ---
 

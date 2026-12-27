@@ -22,6 +22,8 @@ import java.util.List;
 @Component
 @org.springframework.boot.autoconfigure.condition.ConditionalOnProperty(name = "app.seed-demo", havingValue = "true", matchIfMissing = true)
 public class DataSeeder implements CommandLineRunner {
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private DemoSandbox sandbox;
 
     @PersistenceContext
     private EntityManager entityManager;
@@ -32,6 +34,10 @@ public class DataSeeder implements CommandLineRunner {
     @Override
     @Transactional
     public void run(String... args) {
+        if (sandbox != null) {
+            sandbox.initialize();
+            return;
+        }
         seedDemoJobSeeker();
 
         Long jobCount = entityManager

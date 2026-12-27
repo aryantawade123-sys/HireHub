@@ -1,3 +1,4 @@
+import DemoButtons from './DemoButtons';
 import { useState, useContext } from 'react';
 import { AuthContext } from '../context/AuthContext';
 import { toast } from 'react-toastify';
@@ -127,11 +128,7 @@ export default function EmployerModal({ isOpen, onClose, initialTab='signin' }) 
     await performSignIn(signinData);
   };
 
-  const handleDemoSignIn = async () => {
-    const demoCredentials = { username: 'demo_employer_1', password: 'Demo@12345' };
-    setSigninData(demoCredentials);
-    await performSignIn(demoCredentials);
-  };
+
 
   return (
     <div className="fixed inset-0 bg-black/30 backdrop-blur-[3px] flex items-center justify-center z-50">
@@ -170,16 +167,9 @@ export default function EmployerModal({ isOpen, onClose, initialTab='signin' }) 
                   </>
                 ) : 'Sign In'}
               </button>
-              {import.meta.env.VITE_DEMO_ACCOUNTS !== 'false' && <div className="pt-2 border-t border-gray-100">
-                <button
-                  type="button"
-                  disabled={signingIn}
-                  onClick={handleDemoSignIn}
-                  className="w-full py-2 px-3 rounded border border-gray-200 bg-gray-50 hover:bg-gray-100 text-xs font-medium text-gray-600 transition cursor-pointer"
-                >
-                  Recruiter Quick Demo: Sign in as Demo Employer
-                </button>
-              </div>}
+              {import.meta.env.VITE_DEMO_ACCOUNTS !== 'false' && (
+                <DemoButtons busy={signingIn} setBusy={setSigningIn} onClose={onClose} />
+              )}
             </form>
           ) : (
             <form className="space-y-4" onSubmit={handleSignUp}>

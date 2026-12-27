@@ -44,12 +44,20 @@ public class AuthController {
         return ResponseEntity.status(HttpStatus.CREATED).body("Employer signed up successfully!");
     }
 
-    @PostMapping("/signin")
+    @PostMapping({"/signin", "/login"})
     public ResponseEntity<AuthResponseDTO> login(@RequestBody @Valid LoginRequestDTO dto) {
         log.info("Sign-in attempt for username: {}", dto.getUsername());
         User user;
         try {
-            user = userService.getUserByUsername(dto.getUsername());
+            String identity = switch (dto.getUsername()) {
+                case "seeker@hirehub.demo" -> "demo_seeker";
+                case "employer1@hirehub.demo" -> "demo_employer_1";
+                default -> dto.getUsername();
+            };
+            user = userService.getUserByUsername(identity);
+            if (!identity.equals(dto.getUsername()) && !user.isDemoAccount()) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+            }
         } catch (ResourceNotFoundException e) {
             log.warn("Failed sign-in attempt for username: {}", dto.getUsername());
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();

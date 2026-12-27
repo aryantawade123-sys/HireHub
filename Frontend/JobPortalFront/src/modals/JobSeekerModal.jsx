@@ -1,3 +1,4 @@
+import DemoButtons from './DemoButtons';
 import { useState, useContext } from 'react';
 import { toast } from 'react-toastify';
 import { AuthContext } from '../context/AuthContext';
@@ -156,11 +157,7 @@ export default function JobSeekerModal({ isOpen, onClose, initialTab='signin' })
     await performSignIn(signinData);
   };
 
-  const handleDemoSignIn = async () => {
-    const demoCredentials = { username: 'demo_seeker', password: 'Demo@12345' };
-    setSigninData(demoCredentials);
-    await performSignIn(demoCredentials);
-  };
+
 
   return (
     <div
@@ -255,16 +252,9 @@ export default function JobSeekerModal({ isOpen, onClose, initialTab='signin' })
                   <><div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />Signing in...</>
                 ) : 'Sign In'}
               </button>
-              {import.meta.env.VITE_DEMO_ACCOUNTS !== 'false' && <div className="pt-2 border-t border-gray-100">
-                <button
-                  type="button"
-                  disabled={signingIn}
-                  onClick={handleDemoSignIn}
-                  className="w-full py-2 px-3 rounded-xl border border-gray-200 bg-gray-50 hover:bg-gray-100 text-xs font-medium text-gray-600 transition cursor-pointer"
-                >
-                  Recruiter Quick Demo: Sign in as Demo Job Seeker
-                </button>
-              </div>}
+              {import.meta.env.VITE_DEMO_ACCOUNTS !== 'false' && (
+                <DemoButtons busy={signingIn} setBusy={setSigningIn} onClose={onClose} />
+              )}
               <p className="text-center text-xs text-gray-500">
                 No account?{' '}
                 <button type="button" onClick={() => setActiveTab('signup')} className="text-blue-600 font-semibold hover:underline cursor-pointer">

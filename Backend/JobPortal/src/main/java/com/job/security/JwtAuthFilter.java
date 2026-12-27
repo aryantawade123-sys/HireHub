@@ -95,6 +95,15 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         }
 
         User user = optionalUser.get();
+        // Shared public sessions can browse, save jobs and manage their own notifications only.
+        String path = request.getServletPath();
+        if (user.isDemoAccount() && !request.getMethod().equals("GET")
+                && !path.matches("/user/(save-job|unsave-job)/[0-9]+")
+                && !path.startsWith("/api/notifications/") && !path.startsWith("/notifications/")
+                && !path.startsWith("/auth/")) {
+            response.sendError(403, "Shared demo: use a personal account for this action.");
+            return;
+        }
         User authenticatedUser = user;
         if (user.getRole() == Role.EMPLOYER) {
             Optional<Employer> employer = employerRepository.findById(user.getId());

@@ -8,6 +8,12 @@ services:
     region: oregon
     healthCheckPath: /backend/actuator/health
     envVars:
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
       - key: JWT_SECRET
         generateValue: true
       - key: DB_HOST
