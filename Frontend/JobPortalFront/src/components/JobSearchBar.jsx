@@ -41,14 +41,14 @@ const selectStyles = {
 
   menu: (base) => ({
     ...base,
-    zIndex: 9999,
+    zIndex: 40,
     borderRadius: '12px',
     overflow: 'hidden',
   }),
 
   menuPortal: (base) => ({
     ...base,
-    zIndex: 9999,
+    zIndex: 40,
   }),
 
   option: (base, state) => ({

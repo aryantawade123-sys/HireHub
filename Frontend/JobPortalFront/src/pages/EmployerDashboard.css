@@ -15,21 +15,3 @@
   transform: translateY(-2px);
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
 }
-
-/* Buttons with subtle animation */
-button {
-  position: relative;
-  overflow: hidden;
-  z-index: 10;
-  pointer-events: auto;
-}
-
-/* Removed empty hover rule */
-/* Ensure interactive elements are on top */
-/* Ensure interactive elements are on top */
-button, .clickable, .cursor-pointer {
-  position: relative;
-  z-index: 99999 !important;
-  pointer-events: all !important;
-}
-
