@@ -143,7 +143,7 @@ export default function AiJobMatchesPage() {
             <div>
               <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-indigo-100">
                 <FaRegLightbulb className="text-amber-300" />
-                PERSONALIZED WITH ANTHROPIC AI
+                RESUME MATCHING
               </span>
               <h1 className="mt-6 max-w-2xl text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">
                 Your next role, matched to <span className="text-emerald-300">your story.</span>
@@ -240,7 +240,7 @@ export default function AiJobMatchesPage() {
                 {loading ? <><FaSpinner className="animate-spin" /> Finding your matches...</> : <>Find my matches <FaArrowRight /></>}
               </button>
               <p className="mt-3 text-center text-[11px] leading-5 text-slate-500">
-                Your PDF is sent to Anthropic for analysis and is not saved to your HireHub profile. Avoid uploading sensitive personal information.
+                HireHub uses skill matching when AI is unavailable. If configured, Anthropic receives your PDF. This upload is not saved to your profile. Avoid uploading sensitive personal information.
               </p>
             </form>
           </div>
@@ -449,8 +449,8 @@ export default function AiJobMatchesPage() {
           {!result && !loading && (
             <div className="grid gap-4 md:grid-cols-3">
               {[
-                ['01', 'We read your experience', 'Anthropic looks at your resume skills, experience, and career direction.'],
-                ['02', 'We compare active roles', 'Your profile is matched against up to 50 real, active jobs in HireHub.'],
+                ['01', 'We read your experience', 'Use a PDF with selectable text so we can identify your skills.'],
+                ['02', 'We compare active roles', 'We compare your resume with active HireHub listings, including practice roles.'],
                 ['03', 'You get useful next steps', 'See match context, skills to highlight, and areas you could grow.'],
               ].map(([number, title, description]) => (
                 <div key={number} className="rounded-2xl border border-slate-200 bg-white p-5">
@@ -461,7 +461,7 @@ export default function AiJobMatchesPage() {
               ))}
               <div className="md:col-span-3 rounded-2xl border border-indigo-100 bg-indigo-50/70 p-4 text-sm leading-6 text-indigo-900">
                 <FaExclamationCircle className="mr-2 inline text-indigo-600" />
-                AI matches are recommendations, not hiring decisions. Review each job listing and its requirements before applying.
+                Matches are recommendations, not hiring decisions. Review each job listing and its requirements before applying.
               </div>
               <div className="md:col-span-3 text-center">
                 <button type="button" onClick={() => navigate('/jobs')} className="inline-flex items-center gap-2 text-sm font-semibold text-indigo-700 transition hover:text-indigo-900">

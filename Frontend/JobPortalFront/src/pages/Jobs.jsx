@@ -418,7 +418,7 @@ export default function Jobs() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-gray-900 pb-16">
+    <div className="isolate min-h-screen bg-[#f8fafc] text-gray-900 pb-16">
       {/* ================= HERO & SEARCH HEADER ================= */}
       <section className="bg-white border-b border-gray-200/80 shadow-xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-4">

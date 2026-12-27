@@ -62,9 +62,8 @@ public class ResumeJobRecommendationService {
     public ResumeJobRecommendationsDTO recommendJobs(MultipartFile resume) {
         validateResume(resume);
 
-        List<JobResponseDTO> jobs = jobService
-                .searchJobs(null, null, null, null, true, 0, MAX_JOBS_TO_ANALYZE)
-                .getContent();
+        var first = jobService.searchJobs(null, null, null, null, true, 0, MAX_JOBS_TO_ANALYZE);
+        List<JobResponseDTO> jobs = new ArrayList<>(first.getContent());
         if (jobs.isEmpty()) {
             return new ResumeJobRecommendationsDTO(
                     "There are no active jobs to match right now. Check back soon for new opportunities.",
@@ -73,7 +72,10 @@ public class ResumeJobRecommendationService {
         }
 
         if (apiKey == null || apiKey.isBlank()) {
-            throw new AiProviderException("AI job matching is not configured. Ask an administrator to set ANTHROPIC_API_KEY.");
+            for (int page = 1; page < first.getTotalPages(); page++) {
+                jobs.addAll(jobService.searchJobs(null, null, null, null, true, page, MAX_JOBS_TO_ANALYZE).getContent());
+            }
+            return skillMatches(resume, jobs);
         }
 
         try {
@@ -87,6 +89,28 @@ public class ResumeJobRecommendationService {
             log.error("Anthropic job recommendation request failed", exception);
             throw new AiProviderException("AI job matching is temporarily unavailable. Please try again.", exception);
         }
+    }
+
+    private ResumeJobRecommendationsDTO skillMatches(MultipartFile pdf, List<JobResponseDTO> jobs) {
+        String text = new ResumeParserService().extractText(pdf);
+        if (text.isBlank()) {
+            throw new BadRequestException("No readable text found. Upload a PDF with selectable text instead of a scan.");
+        }
+        var matcher = new SkillMatcherService();
+        var ranked = new ArrayList<ResumeJobRecommendationDTO>();
+        for (var job : jobs) {
+            var match = matcher.matchSkills(job.getRequiredSkills(), text, true);
+            if (match.getMatchedSkills().isEmpty()) continue;
+            int found = match.getMatchedSkills().size();
+            String reason = "Your resume mentions " + found + " of "
+                    + (found + match.getMissingSkills().size()) + " listed skills.";
+            ranked.add(new ResumeJobRecommendationDTO(job, match.getMatchPercentage(), reason,
+                    match.getMatchedSkills(), match.getMissingSkills()));
+        }
+        ranked.sort(java.util.Comparator.comparingInt(ResumeJobRecommendationDTO::matchScore).reversed());
+        String summary = ranked.isEmpty() ? "No listed skills matched the text in your resume."
+                : "Skill-based matches ranked by the percentage of listed skills found in your PDF. Experience is not scored.";
+        return new ResumeJobRecommendationsDTO(summary, jobs.size(), ranked.stream().limit(MAX_RECOMMENDATIONS).toList());
     }
 
     private void validateResume(MultipartFile resume) {
