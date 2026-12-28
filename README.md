@@ -341,4 +341,4 @@ HireHub/
 
 ## Credits
 
-HireHub builds on [FullStackJobPortal](https://github.com/ahmedhossam32/FullStackJobPortal) by **ahmedhossam32** and its contributors. HireHub extends the original job portal with a candidate career coach, guided mock interviews, and live hiring alerts.
+HireHub builds on [FullStackJobPortal](https://github.com/ahmedhossam32/FullStackJobPortal) and adds a candidate career coach, guided mock interviews, and live hiring alerts.
