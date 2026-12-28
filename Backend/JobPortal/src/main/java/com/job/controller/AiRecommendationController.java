@@ -71,6 +71,12 @@ public class AiRecommendationController {
         return ResponseEntity.ok(recruiterAgentService.respond(request, (Employer) user));
     }
 
+    @org.springframework.web.bind.annotation.GetMapping("/mock-interview/availability")
+    @PreAuthorize("hasRole('JOB_SEEKER')")
+    public java.util.Map<String, Boolean> availability() {
+        return java.util.Map.of("configured", mockInterviewService.configured());
+    }
+
     @PreAuthorize("hasRole('JOB_SEEKER')")
     @PostMapping("/mock-interview")
     public ResponseEntity<MockInterviewResponse> runMockInterviewTurn(

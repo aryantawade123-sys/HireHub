@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useContext } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext";
 import { Bell, MessageSquare } from "lucide-react";
+import { fetchEventSource } from "@microsoft/fetch-event-source";
 import { Client } from "@stomp/stompjs";
 import api from "../api/client";
 import url from "../api/config";
@@ -27,11 +28,13 @@ function useFeed(path) {
     }
     load();
     window.addEventListener("hub-update", load);
-    const timer = setInterval(load, 20000);
+    if (path?.startsWith("/api/chat/")) window.addEventListener("chat-update", load);
+    const timer = path?.startsWith("/api/chat/") ? setInterval(load, 20000) : null;
     return () => {
       active = false;
       clearInterval(timer);
       window.removeEventListener("hub-update", load);
+      window.removeEventListener("chat-update", load);
     };
   }, [path]);
   return [data, error];
@@ -43,6 +46,40 @@ export function Inbox() {
   const count = items.filter((n) => !n.seen).length;
   const ref = useRef(null);
   useEffect(() => {
+    const controller = new AbortController();
+    let delay = 1000;
+    let lastId;
+    fetchEventSource(url + "/api/notifications/stream", {
+      signal: controller.signal,
+      openWhenHidden: true,
+      fetch: (path, options) => {
+        const headers = new Headers(options.headers);
+        headers.set("Authorization", "Bearer " + localStorage.getItem("token"));
+        return fetch(path, { ...options, headers });
+      },
+      async onopen(response) {
+        if (!response.ok || !response.headers.get("content-type")?.includes("text/event-stream")) {
+          if (response.status === 401) refresh();
+          throw new Error("Notification stream unavailable");
+        }
+        delay = 1000;
+      },
+      onmessage(event) {
+        if (event.event === "ready") return refresh();
+        if (event.event !== "notification" || lastId === event.id) return;
+        const item = JSON.parse(event.data);
+        lastId = event.id;
+        toast.info(item.message, { toastId: "alert-" + item.id });
+        window.dispatchEvent(new CustomEvent("hirehub-notification", { detail: item }));
+        refresh();
+      },
+      onclose() { throw new Error("Reconnect"); },
+      onerror() {
+        const retry = delay;
+        delay = Math.min(30000, delay * 2);
+        return retry;
+      },
+    });
     const client = new Client({
       webSocketFactory: () =>
         new WebSocket(url.replace(/^http/, "ws") + "/ws-chat", [
@@ -50,7 +87,7 @@ export function Inbox() {
           "jwt." + localStorage.getItem("token"),
         ]),
       reconnectDelay: 10000,
-      onConnect: () => client.subscribe("/user/queue/events", refresh),
+      onConnect: () => client.subscribe("/user/queue/events", () => window.dispatchEvent(new Event("chat-update"))),
     });
     client.activate();
     function close(e) {
@@ -60,6 +97,7 @@ export function Inbox() {
     document.addEventListener("pointerdown", close);
     document.addEventListener("keydown", close);
     return () => {
+      controller.abort();
       client.deactivate();
       document.removeEventListener("pointerdown", close);
       document.removeEventListener("keydown", close);

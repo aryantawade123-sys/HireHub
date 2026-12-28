@@ -1,5 +1,5 @@
 import {useLocation} from 'react-router-dom'
-import { useRef, useState } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import {
   FaArrowRight,
   FaCheck,
@@ -29,13 +29,28 @@ export default function MockInterviewPage() {
   const [error, setError] = useState('');
   const recognitionRef = useRef(null);
 
-  const [offline, setOffline] = useState(false);
+  const [aiReady, setAiReady] = useState(null);
+  const [offline, setOffline] = useState(true);
+  useEffect(() => {
+    const controller = new AbortController();
+    apiClient.get('/ai/mock-interview/availability', { signal: controller.signal })
+      .then(({data}) => {
+        if (controller.signal.aborted) return;
+        setAiReady(data.configured);
+        setOffline(!data.configured);
+      })
+      .catch(() => { if (!controller.signal.aborted) setAiReady(false); });
+    return () => controller.abort();
+  }, []);
+  const skills = jobDescription.match(/Candidate skills: ([^\n]+)/i)?.[1] ||
+    jobDescription.match(/\b(?:React|JavaScript|TypeScript|Python|Java|SQL|Docker|AWS|Figma|Excel|Spring Boot|Kubernetes|Node\.js)\b/gi)?.join(', ');
+  const focus = skills?.split(',')[0].trim().slice(0, 50) || 'a core skill for this role';
   const practiceQuestions = [
-    `Which experience best prepares you for the ${roleTitle} role?`,
-    `Describe how you used ${jobDescription.match(/Candidate skills: ([^,\n]+)/)?.[1]?.slice(0,50) || 'a key skill from the role'} to solve a difficult problem.`,
-    'What competing approaches did you consider and how did you decide?',
+    `Which project best prepares you for the ${roleTitle} role, and what did you personally deliver?`,
+    `How did you use ${focus} to solve a difficult problem? Explain the constraints.`,
+    `What alternative to your approach with ${focus} did you consider? What trade-off mattered most?`,
     'Tell me about a disagreement with a teammate. How did you resolve it?',
-    'Which requirement would you need to learn first and how would you demonstrate progress?',
+    `In your first month as a ${roleTitle}, what would you learn first and how would you measure progress?`,
   ];
   const startInterview = async (event) => {
     event.preventDefault();
@@ -72,6 +87,7 @@ export default function MockInterviewPage() {
     event.preventDefault();
     if (!answer.trim() || !currentQuestion || loading) return;
     if (offline) {
+      setError('');
       const feedback = answer.trim().split(/\s+/).length < 20 ?
         "Expand your example. Describe the situation, your specific action and the outcome." :
         /\d/.test(answer) ? "Explain what changed from the baseline and which action drove the change." :
@@ -206,7 +222,11 @@ export default function MockInterviewPage() {
               placeholder="Paste a few key responsibilities or skills…"
               className="mt-2 w-full resize-y rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-indigo-400 focus:ring-4 focus:ring-indigo-50"
             />
-            <label className="block my-3 text-sm"><input type="checkbox" checked={offline} onChange={e=>setOffline(e.target.checked)}/> Offline practice with scripted questions and basic feedback</label>
+            <div className="my-4 rounded-xl bg-indigo-50 p-4 text-sm text-indigo-950">
+              {aiReady === null ? 'Checking interview options…' : aiReady ?
+                <label><input type="checkbox" checked={offline} onChange={e=>setOffline(e.target.checked)} /> Use guided practice instead of AI</label> :
+                <p>Guided practice · Five role-specific questions with rule-based feedback. Your answers stay in this browser.</p>}
+            </div>
             {!offline && <small>AI mode sends role details and answers to Anthropic.</small>}
             {error && (
               <p role="alert" className="mt-4 flex items-start gap-2 rounded-xl bg-red-50 px-3.5 py-3 text-sm text-red-700">
@@ -215,7 +235,7 @@ export default function MockInterviewPage() {
             )}
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || aiReady === null}
               className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-indigo-600/20 transition hover:bg-indigo-700 disabled:opacity-50"
             >
               {loading ? <FaSpinner className="animate-spin" /> : <FaArrowRight />}
@@ -228,7 +248,7 @@ export default function MockInterviewPage() {
               {currentQuestion && (
                 <>
                   <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-indigo-600">
-                    <FaRobot /> {offline ? "Offline practice" : "Interviewer"}
+                    <FaRobot /> {offline ? "Guided practice" : "Interviewer"}
                   </div>
                   <h2 className="mt-3 text-xl font-bold leading-8 text-slate-900">{currentQuestion}</h2>
                   <form onSubmit={submitAnswer}>
@@ -327,6 +347,14 @@ export default function MockInterviewPage() {
             </section>
 
             <aside className="space-y-5">
+              {history.length > 0 && <section className="rounded-2xl border border-slate-200 bg-white p-5">
+                <h2 className="font-bold">Review your answers</h2>
+                {history.map((turn, i) => <details key={i} className="border-b border-slate-100 py-3 text-sm last:border-0">
+                  <summary className="cursor-pointer font-medium">{i + 1}. {turn.question}</summary>
+                  <p className="my-3 whitespace-pre-wrap break-words text-slate-600">{turn.answer}</p>
+                  <p className="rounded-lg bg-indigo-50 p-3 text-indigo-950">{turn.feedback}</p>
+                </details>)}
+              </section>}
               <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                 <h2 className="text-sm font-bold text-slate-900">Session progress</h2>
                 <div className="mt-4 flex gap-2">
@@ -342,7 +370,7 @@ export default function MockInterviewPage() {
               <section className="rounded-2xl border border-amber-200 bg-amber-50/80 p-5">
                 <h2 className="text-sm font-bold text-amber-950">Practice, not a hiring score</h2>
                 <p className="mt-2 text-xs leading-5 text-amber-900/80">
-                  Feedback is AI-generated coaching on answer structure and clarity. It is not an evaluation of your suitability for a job.
+                  {offline ? "Guided practice uses simple rules to suggest improvements." : "AI feedback focuses on structure and clarity."} It is not an evaluation of your suitability for a job.
                 </p>
                 <p className="mt-3 text-xs leading-5 text-amber-900/80">
                   Speech input uses your browser’s speech recognition when available. You can review and edit the transcript before sending it.

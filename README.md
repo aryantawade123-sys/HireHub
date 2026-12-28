@@ -27,7 +27,7 @@ It includes **secure JWT authentication**, dynamic job listing, saving and apply
 The project required:  
 - Building a **REST API** with authentication, file upload handling, and relational data modeling in the backend.  
 - Designing and implementing a **responsive React UI** from scratch without pre-made templates.  
-- Managing **real-time-like updates** (e.g., notifications, application status changes).  
+- Managing **real-time updates** (e.g., notifications, application status changes).
 - Writing clean, maintainable code with modular architecture.
 
 ---
@@ -151,7 +151,12 @@ The Render deployment disables these accounts. Register your own test account an
 - **Real database integration** (PostgreSQL) with optimized queries and entity relationships.
 - **Cloud file storage** via Cloudinary for profile pictures and resume uploads.
 - **Pagination** on all job listing endpoints for optimized performance and reduced server load.
-- **Notification system** that mimics real-time updates using efficient state management.
+- **Live hiring alerts** update the recruiter review queue when a candidate applies and notify candidates when their application status changes.
+- **Mock interviews** use Anthropic when the server has an `ANTHROPIC_API_KEY`. Without a key, candidates can practice five guided questions based on the role and job description and review their answers.
+
+Spring saves alerts in the database and sends them after commit through `GET /api/notifications/stream`. The browser uses a bearer token, reconnects automatically and reloads saved notifications on connection. Each tab has its own SSE connection. Live delivery currently assumes one application instance because the emitter registry is in memory.
+
+To test both roles locally, install Python Playwright, Chromium and ReportLab. Run `HIREHUB_TEST_URL=http://localhost:5173 python tests/hiring_flow.py` from `Frontend/JobPortalFront` against a disposable local deployment with the API proxied at `/backend`, Cloudinary disabled and no Anthropic key. The test creates accounts, a job and an application.
 - **Role-based access control** with @PreAuthorize annotations protecting every endpoint (JOB_SEEKER / EMPLOYER).
 - **Global exception handling** ensuring consistent, proper error responses across the app.
 - **Dockerized backend** for consistent and portable deployment.

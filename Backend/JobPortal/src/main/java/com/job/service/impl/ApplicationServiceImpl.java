@@ -90,6 +90,7 @@ public class ApplicationServiceImpl implements IApplicationService {
         application.setScreeningAnswers(savedAnswers);
 
         applicationRepository.save(application);
+        observers.forEach(observer -> observer.applied(application));
 
         emailService.sendApplicationConfirmation(
                 jobSeeker.getEmail(),

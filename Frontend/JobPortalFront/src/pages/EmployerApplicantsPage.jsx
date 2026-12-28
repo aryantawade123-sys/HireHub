@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { FaClock, FaEnvelope, FaFileAlt } from "react-icons/fa";
 import API_URL from "../api/config";
 
 export default function EmployerApplicantsPage() {
+  const [params, setParams] = useSearchParams();
+  const status = params.get("status") || "";
   const [applicants, setApplicants] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
   const applicantsPerPage = 5;
@@ -35,11 +37,14 @@ export default function EmployerApplicantsPage() {
       }
     }
     fetchApplicants();
+    window.addEventListener("hirehub-notification", fetchApplicants);
+    return () => window.removeEventListener("hirehub-notification", fetchApplicants);
   }, [token]);
 
-  const totalPages = Math.ceil(applicants.length / applicantsPerPage);
+  const filtered = applicants.filter(a => !status || a.status === status);
+  const totalPages = Math.ceil(filtered.length / applicantsPerPage);
   const startIdx = (currentPage - 1) * applicantsPerPage;
-  const currentApplicants = applicants.slice(startIdx, startIdx + applicantsPerPage);
+  const currentApplicants = filtered.slice(startIdx, startIdx + applicantsPerPage);
 
   const isNew = (appliedAt) => {
     const daysAgo = (Date.now() - new Date(appliedAt)) / (1000 * 60 * 60 * 24);
@@ -57,15 +62,24 @@ export default function EmployerApplicantsPage() {
         />
         <div>
           <h1 className="text-2xl font-bold">{companyName}</h1>
-          <p className="text-gray-700 text-sm mt-1">All Applicants</p>
+          <p className="text-gray-700 text-sm mt-1">Applicants</p>
         </div>
       </div>
 
+      <div className="mb-6 flex flex-wrap gap-2">
+        {[["","All applicants"],["PENDING","Pending review"],["INTERVIEW","Interview"]].map(([key,label]) =>
+          <button key={key} aria-pressed={status === key}
+            onClick={() => {setCurrentPage(1); setParams(key ? {status:key} : {});}}
+            className={`rounded-xl px-4 py-2 text-sm font-semibold ${status === key ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-700"}`}>
+            {label} · {key ? applicants.filter(a => a.status === key).length : applicants.length}
+          </button>)}
+      </div>
+      {!filtered.length && <p className="rounded-2xl bg-slate-50 p-8 text-center text-slate-600">No applicants in this view yet.</p>}
       {/* Applicants List */}
       <div className="grid gap-4 mb-6">
-        {currentApplicants.map((a, index) => (
+        {currentApplicants.map((a) => (
           <div
-            key={index}
+            key={a.id}
             onClick={() => navigate(`/employer/applications/${a.id}`)}
             className="relative flex flex-col gap-2 bg-gray-50 border border-gray-200 rounded-lg shadow-sm p-5 pl-4 hover:bg-white transition-all cursor-pointer"
             style={{ borderLeft: "6px solid #6B3F27" }}

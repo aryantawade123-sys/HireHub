@@ -23,6 +23,7 @@ public class Inbox {
   private final NotificationServiceImpl mapper;
   private final EntityManager em;
   private final SimpMessagingTemplate socket;
+  private final NotificationStreams streams;
 
   @Async("taskExecutor")
   @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
@@ -33,9 +34,11 @@ public class Inbox {
     n.setMessage(a.message());
     if (a.application() != null) n.setApplication(em.getReference(Application.class, a.application()));
     repo.saveAndFlush(n);
+    var dto = mapper.mapToDTO(n);
     org.springframework.transaction.support.TransactionSynchronizationManager.registerSynchronization(
       new org.springframework.transaction.support.TransactionSynchronization() {
         public void afterCommit() {
+          streams.publish(a.recipient(), dto);
           socket.convertAndSendToUser(a.recipient().toString(), "/queue/events", "refresh");
         }
       }

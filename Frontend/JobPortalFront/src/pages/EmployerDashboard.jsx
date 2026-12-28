@@ -38,9 +38,9 @@ function StatusBadge({ status }) {
 // Stat card component
 function StatCard({ icon, label, value, color, onClick, className = "" }) {
   return (
-    <div
+    <button type="button"
       onClick={onClick}
-      className={`bg-white border border-gray-200 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all duration-200 glass-card ${className} ${onClick ? "cursor-pointer" : ""}`}
+      className={`bg-white text-left border border-slate-200 rounded-2xl p-5 shadow-sm hover:border-indigo-300 hover:shadow-md transition-all ${className} ${onClick ? "cursor-pointer" : ""}`}
     >
       <div
         className={`w-10 h-10 rounded-xl flex items-center justify-center mb-3 ${color}`}
@@ -51,13 +51,18 @@ function StatCard({ icon, label, value, color, onClick, className = "" }) {
       <div className="text-2xl font-bold text-gray-900">{value}</div>
 
       <div className="text-sm text-gray-500 mt-0.5">{label}</div>
-    </div>
+    </button>
   );
 }
 
 export default function EmployerDashboard() {
   const [revision, refreshDashboard] = useState(0);
   const navigate = useNavigate();
+  useEffect(() => {
+    const update = () => refreshDashboard(value => value + 1);
+    window.addEventListener("hirehub-notification", update);
+    return () => window.removeEventListener("hirehub-notification", update);
+  }, []);
 
   let user = null;
 
@@ -201,31 +206,30 @@ export default function EmployerDashboard() {
 
   return (
     <div className="min-h-screen bg-slate-50 p-2 md:p-6">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-8 backdrop-blur-md">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-6">
 
-        {/* Header */}
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900">
-              Welcome back,{" "}
-              {user?.companyName || user?.name || "Employer"} 👋
-            </h1>
-
-            <p className="text-sm text-gray-500 mt-1">
-              Here's an overview of your hiring activity.
-            </p>
+        <header className="rounded-3xl bg-gradient-to-br from-slate-950 via-indigo-950 to-indigo-800 p-6 text-white sm:p-8">
+          <div className="flex flex-wrap items-center justify-between gap-5">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-widest text-indigo-200">{user?.companyName || user?.name || "Recruiter"}</p>
+              <h1 className="my-2 text-3xl font-bold tracking-tight">Hiring overview</h1>
+              <p className="text-sm text-indigo-100" aria-live="polite">
+                {loadingApps ? "Loading your pipeline…" : pending
+                  ? `${pending} application${pending === 1 ? "" : "s"} waiting for your review.`
+                  : "No applications waiting for review."}
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <button onClick={() => navigate("/employer/applicants?status=PENDING")}
+                className="rounded-xl border border-indigo-300 px-4 py-3 text-sm font-semibold hover:bg-white/10">Review queue</button>
+              <button onClick={() => navigate("/create-job")}
+                className="flex items-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-semibold text-indigo-950 hover:bg-indigo-50">
+                <FaPlus className="text-xs" /> Post a Job
+              </button>
+            </div>
           </div>
+        </header>
 
-          <button
-            onClick={() => navigate("/create-job")}
-            className="flex items-center gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl transition shadow-sm cursor-pointer"
-          >
-            <FaPlus className="text-xs" />
-            Post a Job
-          </button>
-        </div>
-
-        <Analytics onChange={()=>refreshDashboard(v=>v+1)}/>
         {/* Stats Grid */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
 
@@ -250,19 +254,20 @@ export default function EmployerDashboard() {
             color="bg-amber-50"
             label="Pending Review"
             value={loadingApps ? "—" : pending}
-            onClick={() => navigate("/employer/applicants")}
+            onClick={() => navigate("/employer/applicants?status=PENDING")}
           />
 
           <StatCard
             icon={<FaCheckCircle className="text-violet-600 text-lg" />}
             color="bg-violet-50"
-            label="Interviews Scheduled"
+            label="Interview Stage"
             value={loadingApps ? "—" : interview}
-            onClick={() => navigate("/employer/applicants")}
+            onClick={() => navigate("/employer/applicants?status=INTERVIEW")}
           />
 
         </div>
 
+        <Analytics key={revision} onChange={() => refreshDashboard(v => v + 1)} />
         {/* Hiring Funnel */}
         <section className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-5 py-4">
