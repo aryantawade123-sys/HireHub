@@ -2,11 +2,7 @@
 
 ![CI](https://github.com/aryantawade123-sys/HireHub/actions/workflows/ci.yml/badge.svg)
 
-A complete **full-stack job portal web application** built with **Java Spring Boot (Backend)** and **React + Vite (Frontend)**.  
-It supports **secure authentication**, job browsing, filtering, saving, applying, and **role-based access** for job seekers and employers.  
-
-This project is designed to provide a **real-world job marketplace experience** — from a job seeker discovering, applying, and tracking jobs,  
-to an employer posting jobs, managing applicants, and making hiring decisions.  
+HireHub is a React and Spring Boot hiring platform. Candidates can prepare for interviews and track applications. Recruiters can review applicants and send status updates that appear in the candidate’s browser immediately.
 
 ## Quick links
 
@@ -15,13 +11,14 @@ to an employer posting jobs, managing applicants, and making hiring decisions.
 - [Run HireHub locally](IMPLEMENTATION.md#run-locally)
 
 
-## 📖 About the Project
+## HireHub engineering work
 
-HireHub extends an existing job portal with assistance from Codex. See [Credits](#credits) for the original project and its contributors.
+Aryan Tawade developed and deployed HireHub with Codex assistance. Highlights include the following contributions.
 
-Job seekers can save listings, apply for roles, and practice interviews. Recruiters can draft job descriptions, review applicants, and update application statuses.
-
-The React interface uses a Spring Boot REST API for authentication, file uploads, and job applications. Server-sent events deliver hiring alerts to signed-in users.
+- [Candidate coaching](https://github.com/aryantawade123-sys/HireHub/commit/dbd64f1) helps candidates compare their skills with a job description and plan what to practice.
+- [Guided mock interviews](https://github.com/aryantawade123-sys/HireHub/commit/4b760e0) provide five role-specific questions and rule-based feedback without an AI API key.
+- [Live hiring alerts](https://github.com/aryantawade123-sys/HireHub/commit/4b760e0) use Spring Boot server-sent events to refresh the recruiter queue on new applications and notify candidates of status changes.
+- [Render deployment](https://github.com/aryantawade123-sys/HireHub/commit/3ef52b0) packages React and Spring Boot in one Docker service connected to managed PostgreSQL.
 
 ---
 ## 🛠️ Built With
@@ -341,4 +338,4 @@ HireHub/
 
 ## Credits
 
-HireHub builds on [FullStackJobPortal](https://github.com/ahmedhossam32/FullStackJobPortal) and adds a candidate career coach, guided mock interviews, and live hiring alerts.
+The original [FullStackJobPortal](https://github.com/ahmedhossam32/FullStackJobPortal) by [ahmedhossam32](https://github.com/ahmedhossam32) and its contributors provided the core REST API, JWT authentication, job search, pagination, application tracking, and basic notifications.
