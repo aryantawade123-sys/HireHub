@@ -11,13 +11,9 @@ to an employer posting jobs, managing applicants, and making hiring decisions.
 ## Quick links
 
 - [Open HireHub](https://hirehub-aryan.onrender.com/) · [Browse jobs](https://hirehub-aryan.onrender.com/jobs)
-
 - [HireHub on GitHub](https://github.com/aryantawade123-sys/HireHub)
 - [Run HireHub locally](IMPLEMENTATION.md#run-locally)
-- [Original JobPort live demo](https://www.jobportal.dev/)
-- [Original FullStackJobPortal source code](https://github.com/ahmedhossam32/FullStackJobPortal)
 
-The JobPort demo runs the original project. HireHub’s updated account picker and career coach are available in the HireHub repository.
 
 ## 📖 About the Project
 
@@ -56,7 +52,9 @@ please navigate to the [Backend README](./Backend/JobPortal/README.md).
 
 ### ☁️ Deployment
 
-A public deployment requires a Spring Boot server and PostgreSQL. Set `VITE_API_URL` to the backend URL before building the frontend and include the frontend origin in Spring’s `cors.allowed-origins`.
+[HireHub](https://hirehub-aryan.onrender.com/) runs on **Render**. The [Render Blueprint](render.yaml) defines the Docker web service `hirehub-aryan` and the managed PostgreSQL database `hirehub-db`.
+
+The [Docker build](deploy/Dockerfile) packages React and Spring Boot together. [Caddy](deploy/Caddyfile) serves the frontend and forwards requests under `/backend` to Spring Boot. Render checks service health at `/backend/actuator/health`.
 
 ---
 
@@ -342,3 +340,7 @@ HireHub/
 │   └── JobPortalFront/
 └── ScreenShots/
 ```
+
+## Credits
+
+HireHub builds on [FullStackJobPortal](https://github.com/ahmedhossam32/FullStackJobPortal) by **ahmedhossam32** and its contributors. HireHub extends the original job portal with a candidate career coach, guided mock interviews, and live hiring alerts.
