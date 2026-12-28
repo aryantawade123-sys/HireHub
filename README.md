@@ -17,14 +17,11 @@ to an employer posting jobs, managing applicants, and making hiring decisions.
 
 ## 📖 About the Project
 
-This application simulates the core workflows of modern job platforms like LinkedIn or Indeed but built entirely from scratch.  
-It includes **secure JWT authentication**, dynamic job listing, saving and applying features, applicant management, and a fully interactive dashboard for employers.  
+HireHub extends an existing job portal with assistance from Codex. See [Credits](#credits) for the original project and its contributors.
 
-The project required:  
-- Building a **REST API** with authentication, file upload handling, and relational data modeling in the backend.  
-- Designing and implementing a **responsive React UI** from scratch without pre-made templates.  
-- Managing **real-time updates** (e.g., notifications, application status changes).
-- Writing clean, maintainable code with modular architecture.
+Job seekers can save listings, apply for roles, and practice interviews. Recruiters can draft job descriptions, review applicants, and update application statuses.
+
+The React interface uses a Spring Boot REST API for authentication, file uploads, and job applications. Server-sent events deliver hiring alerts to signed-in users.
 
 ---
 ## 🛠️ Built With
@@ -143,8 +140,8 @@ The Render deployment disables these accounts. Register your own test account an
 ---
 ## 🌟 Why This Project Stands Out
 
-- **60+ unique UI screens** designed and implemented manually.
-- **47 REST API endpoints** across 7 controllers, **13 PostgreSQL database tables** (8 JPA entities, 4 element collections, and 1 many-to-many join table), and **66 automated backend tests**.
+- **Recruiter dashboard** with a review queue and application status filters.
+- **Automated tests** cover backend services and notification delivery across browser tabs.
 - **Fully functional backend** with clean service-layer architecture and DTO separation (request/response).
 - **Real database integration** (PostgreSQL) with optimized queries and entity relationships.
 - **Cloud file storage** via Cloudinary for profile pictures and resume uploads.
@@ -155,7 +152,7 @@ The Render deployment disables these accounts. Register your own test account an
 Spring saves alerts in the database and sends them after commit through `GET /api/notifications/stream`. The browser uses a bearer token, reconnects automatically and reloads saved notifications on connection. Each tab has its own SSE connection. Live delivery currently assumes one application instance because the emitter registry is in memory.
 
 To test both roles locally, install Python Playwright, Chromium and ReportLab. Run `HIREHUB_TEST_URL=http://localhost:5173 python tests/hiring_flow.py` from `Frontend/JobPortalFront` against a disposable local deployment with the API proxied at `/backend`, Cloudinary disabled and no Anthropic key. The test creates accounts, a job and an application.
-- **Role-based access control** with @PreAuthorize annotations protecting every endpoint (JOB_SEEKER / EMPLOYER).
+- **Role-based access control** for job seeker and employer actions.
 - **Global exception handling** ensuring consistent, proper error responses across the app.
 - **Dockerized backend** for consistent and portable deployment.
 - **CORS security** restricted to specific allowed origins only.
@@ -322,7 +319,8 @@ Applicant status updated to "Accepted" with automatic notification.
 </details>
 
 ## 📄 Full Walkthrough
-To see **all 60+ screenshots** with detailed explanations for every step of both Job Seeker and Employer workflows:  
+Explore screenshots of the job seeker and employer workflows.
+
 ➡️ [**View Full Screenshot Walkthrough**](./Full_Walkthrough.md)
 
 ---
