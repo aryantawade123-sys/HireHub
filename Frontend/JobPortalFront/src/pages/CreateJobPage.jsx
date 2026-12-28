@@ -95,7 +95,7 @@ export default function CreateJobPage() {
     }));
     setGeneratedDraft(null);
     setGenerationError("");
-    toast.success("AI draft added. Review and edit it before publishing.");
+    toast.success("Draft added. Review and edit it before publishing.");
   };
 
   const handleListInput = (key) => {
@@ -143,7 +143,7 @@ export default function CreateJobPage() {
           <>
             <div className="mb-5">
               <h2 className="text-xl sm:text-2xl font-bold text-[#6B3F27]">Step 1: Job Basics</h2>
-              <p className="mt-1 text-sm text-gray-500">Start with the essentials or create an editable first draft with AI.</p>
+              <p className="mt-1 text-sm text-gray-500">Start with the essentials or create an editable first draft.</p>
             </div>
             <label className="block mb-1 font-medium">Job Title</label>
             <input
@@ -159,7 +159,7 @@ export default function CreateJobPage() {
                   <FaMagic />
                 </span>
                 <div>
-                  <h3 className="font-bold text-slate-900">Build a first draft with AI</h3>
+                  <h3 className="font-bold text-slate-900">Build a first draft</h3>
                   <p className="mt-1 text-xs leading-5 text-slate-600">
                     Add a few role skills or focus areas. HireHub will draft the overview, responsibilities, and skills for you to review.
                   </p>
@@ -191,7 +191,7 @@ export default function CreateJobPage() {
                 <div className="mt-4 rounded-xl border border-indigo-100 bg-white p-4 shadow-sm">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
-                      <FaCheckCircle className="text-emerald-600" /> AI draft ready to review
+                      <FaCheckCircle className="text-emerald-600" /> {generatedDraft.template ? "Template" : "AI"} draft ready to review
                     </div>
                     <span className="text-[11px] font-medium text-slate-500">Review for accuracy before publishing</span>
                   </div>
@@ -201,7 +201,7 @@ export default function CreateJobPage() {
                     <div>
                       <p className="mb-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-500">Responsibilities</p>
                       <ul className="space-y-1">
-                        {generatedDraft.responsibilities?.slice(0, 4).map((item) => (
+                        {generatedDraft.responsibilities?.map((item) => (
                           <li key={item} className="text-xs leading-5 text-slate-600">• {item}</li>
                         ))}
                       </ul>

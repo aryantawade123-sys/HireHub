@@ -47,7 +47,7 @@ public class JobDescriptionDraftService {
 
     public JobDescriptionDraftResponse generateDraft(JobDescriptionDraftRequest input) {
         if (apiKey == null || apiKey.isBlank()) {
-            throw new AiProviderException("AI drafting is not configured. Ask an administrator to set ANTHROPIC_API_KEY.");
+            return template(input);
         }
 
         try {
@@ -56,10 +56,38 @@ public class JobDescriptionDraftService {
             Thread.currentThread().interrupt();
             log.error("Anthropic job description request was interrupted", exception);
             throw new AiProviderException("AI drafting was interrupted. Please try again.", exception);
-        } catch (IOException exception) {
-            log.error("Anthropic job description request failed", exception);
-            throw new AiProviderException("AI drafting is temporarily unavailable. Please try again.", exception);
+        } catch (IOException | AiProviderException exception) {
+            log.warn("Using a job template after provider failure ({})", exception.getClass().getSimpleName());
+            return template(input);
         }
+    }
+
+    private JobDescriptionDraftResponse template(JobDescriptionDraftRequest input) {
+        List<String> skills = new ArrayList<>();
+        for (String tag : input.tags()) {
+            String skill = switch (tag.trim().toLowerCase(java.util.Locale.ROOT)) {
+                case "java" -> "Java";
+                case "sql" -> "SQL";
+                case "spring boot", "springboot", "sprinboot" -> "Spring Boot";
+                case "microservices" -> "Microservices";
+                default -> tag.trim();
+            };
+            if (skills.stream().noneMatch(skill::equalsIgnoreCase)) skills.add(skill);
+        }
+        String title = input.title().trim();
+        String focus = String.join(", ", skills.stream().limit(4).toList());
+        List<String> tasks = new ArrayList<>();
+        if (skills.contains("Spring Boot")) tasks.add("Build and test REST endpoints with Spring Boot.");
+        if (skills.contains("SQL")) tasks.add("Write SQL queries and investigate slow database operations.");
+        if (skills.contains("Microservices")) tasks.add("Define service contracts and test how microservices handle failures.");
+        if (tasks.isEmpty()) tasks.add("Use " + skills.get(0) + " to deliver agreed project milestones.");
+        tasks.add("Work with teammates to define requirements and agree on how to measure success.");
+        tasks.add("Review deliverables against those requirements and address issues before handoff.");
+        tasks.add("Document decisions and share progress with the team.");
+        return new JobDescriptionDraftResponse(title,
+                "We’re looking for someone to join our team as " + title + ". The role focuses on "
+                        + focus + ". You’ll work with teammates from initial planning through delivery and review.",
+                tasks, skills, true);
     }
 
     private JsonNode callAnthropic(JobDescriptionDraftRequest input) throws IOException, InterruptedException {
@@ -129,7 +157,7 @@ public class JobDescriptionDraftService {
                 truncate(title, 200),
                 truncate(description, MAX_DESCRIPTION_LENGTH),
                 readList(draft.path("responsibilities"), 7, 300),
-                readList(draft.path("requiredSkills"), 10, 80));
+                readList(draft.path("requiredSkills"), 10, 80), false);
     }
 
     private List<String> readList(JsonNode values, int limit, int maxLength) {

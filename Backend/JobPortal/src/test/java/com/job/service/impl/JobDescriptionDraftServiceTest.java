@@ -2,12 +2,11 @@ package com.job.service.impl;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.job.dto.request.JobDescriptionDraftRequest;
-import com.job.exception.AiProviderException;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 
 class JobDescriptionDraftServiceTest {
 
@@ -15,7 +14,7 @@ class JobDescriptionDraftServiceTest {
             new JobDescriptionDraftService(new ObjectMapper(), "", "test-model");
 
     @Test
-    void missingProviderConfigurationReturnsExplicitError() {
+    void missingProviderReturnsEditableTemplate() {
         JobDescriptionDraftRequest request = new JobDescriptionDraftRequest(
                 "Frontend Engineer",
                 List.of("React", "TypeScript"),
@@ -24,6 +23,19 @@ class JobDescriptionDraftServiceTest {
                 "REMOTE",
                 "FULL_TIME");
 
-        assertThrows(AiProviderException.class, () -> service.generateDraft(request));
+        var draft = service.generateDraft(request);
+        assertTrue(draft.template());
+        assertEquals(request.title(), draft.title());
+        assertEquals(request.tags(), draft.requiredSkills());
+        assertTrue(draft.description().contains("React"));
+        assertEquals(4, draft.responsibilities().size());
+    }
+
+    @Test
+    void normalizesBackendTagsAndAvoidsDuplicates() {
+        var draft = service.generateDraft(new JobDescriptionDraftRequest("Backend Developer",
+                List.of("java ", "sql ", "sprinboot", "microservices", "Spring Boot"), null, null, null, null));
+        assertEquals(List.of("Java", "SQL", "Spring Boot", "Microservices"), draft.requiredSkills());
+        assertTrue(draft.responsibilities().stream().anyMatch(task -> task.contains("Spring Boot")));
     }
 }

@@ -6,5 +6,6 @@ public record JobDescriptionDraftResponse(
         String title,
         String description,
         List<String> responsibilities,
-        List<String> requiredSkills
+        List<String> requiredSkills,
+        boolean template
 ) {}
