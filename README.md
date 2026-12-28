@@ -338,4 +338,4 @@ HireHub/
 
 ## Credits
 
-The original [FullStackJobPortal](https://github.com/ahmedhossam32/FullStackJobPortal) by [ahmedhossam32](https://github.com/ahmedhossam32) and its contributors provided the core REST API, JWT authentication, job search, pagination, application tracking, and basic notifications.
+The original [FullStackJobPortal](https://github.com/ahmedhossam32/FullStackJobPortal) and its contributors provided the core REST API, JWT authentication, job search, pagination, application tracking, and basic notifications.
