@@ -1,3 +1,4 @@
+import { headline, summary } from '../homeIntro.js';
 import Rating from '../hub/Rating'
 import { useState, useEffect, useContext, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -24,10 +25,18 @@ export default function Home() {
   const [location, setLocation] = useState('');
   const [featuredJobs, setFeaturedJobs] = useState([]);
   const [loadingJobs, setLoadingJobs] = useState(true);
+  const [slowJobs, setSlowJobs] = useState(false);
+  useEffect(() => {
+    if (!loadingJobs) return;
+    const timer = setTimeout(() => setSlowJobs(true), 2500);
+    return () => clearTimeout(timer);
+  }, [loadingJobs]);
+
   const [jobsError, setJobsError] = useState(false);
 
   const fetchFeatured = useCallback(async () => {
     try {
+      setSlowJobs(false);
       setLoadingJobs(true);
       setJobsError(false);
       const res = await fetch(`${API_URL}/jobs?page=0&size=6`, {
@@ -80,6 +89,11 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-white text-gray-900">
+      {loadingJobs && slowJobs && (
+        <p role="status" className="bg-indigo-50 px-4 py-3 text-center text-sm text-indigo-900">
+          Loading jobs… The server may take up to 30 seconds to wake up on your first visit.
+        </p>
+      )}
       {/* ================= HERO SECTION (Wellfound-Inspired Minimalist) ================= */}
       <section className="relative overflow-hidden bg-gradient-to-b from-slate-50 via-white to-gray-50/80 border-b border-gray-200 pt-14 pb-16 px-4 sm:px-6 lg:px-8">
         {/* Subtle ambient gradient orbs */}
@@ -104,11 +118,11 @@ export default function Home() {
           </div>
 
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-gray-950 leading-[1.08]">
-            Where great companies meet great developers.
+            {headline}
           </h1>
 
           <p className="mt-5 text-base sm:text-lg text-gray-600 max-w-2xl mx-auto">
-            Discover transparent tech roles, track every stage from application to offer, and connect directly with hiring teams.
+            {summary}
           </p>
 
           {/* Inline Quick-Search Bar */}
@@ -338,11 +352,11 @@ export default function Home() {
           <div className="rounded-2xl border border-slate-200 bg-slate-50 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-start gap-3.5">
               <div className="w-10 h-10 rounded-xl bg-white border border-slate-200 text-slate-700 flex items-center justify-center flex-shrink-0 shadow-xs">
-                <FaRedo className="text-sm animate-spin" />
+                <FaRedo className="text-sm " />
               </div>
               <div>
                 <h3 className="text-base font-bold text-slate-900">
-                  Waking up server / Loading live roles...
+                  Could not load featured jobs
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
                   Our backend may be warming up from a cold start. Click Retry in a moment to load featured roles.

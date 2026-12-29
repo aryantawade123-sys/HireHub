@@ -6,9 +6,13 @@
     handle_path /backend/* {
         reverse_proxy 127.0.0.1:8080
     }
+    handle / {
+        root * ./web
+        file_server
+    }
     handle {
         root * ./web
-        try_files {path} /index.html
+        try_files {path} /app.html
         file_server
     }
 }
