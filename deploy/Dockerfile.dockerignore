@@ -2,6 +2,7 @@
 !deploy/**
 !Frontend/JobPortalFront/package*.json
 !Frontend/JobPortalFront/index.html
+!Frontend/JobPortalFront/prerender.mjs
 !Frontend/JobPortalFront/vite.config.js
 !Frontend/JobPortalFront/public/**
 !Frontend/JobPortalFront/src/**
